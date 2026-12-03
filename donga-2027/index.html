@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동아마라톤 훈련 달력</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE quiet and confident, like a product page (runner's design spec 2026-12-04: Apple-style tiles)
+   IDEA the plan as a stack of full-bleed tiles; the UI recedes so the training days speak
+   PICTURE no sticky subnav; near-black D-day tile (with buttons), parchment calendar, dark volume tile, white paces, parchment footer
+   COLOUR white #fff, parchment #f5f5f7, tiles #272729/#2a2a2c, ink #1d1d1f; one accent: Action Blue #0066cc for every action; category days as pale flat tints; no gradients, no shadows
+   TYPE system-ui (SF Pro on Apple) then Inter + Noto Sans KR; weights 400/600 only; tight negative tracking on headlines; body 17px/1.47
+   LAYOUT black global nav, frosted sub-nav, edge-to-edge tiles with no borders (the colour change is the divider); phone lists each week */
+:root{color-scheme:light;--white:#ffffff;--parch:#f5f5f7;--pearl:#fafafc;--tile1:#272729;--tile2:#2a2a2c;--black:#000000;--ink:#1d1d1f;--ink80:#333333;--ink48:#7a7a7a;--on-dark:#ffffff;--muted-dark:#cccccc;
+--blue:#0066cc;--focus:#0071e3;--sky:#2997ff;--hair:#e0e0e0;--soft:#f0f0f0;--chip:#d2d2d7;
+--sans:system-ui,-apple-system,BlinkMacSystemFont,Inter,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--race:#fbe4e9}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--white)}
+body{margin:0;color:var(--ink);font:17px/1.47 var(--sans);letter-spacing:-.374px;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;font-feature-settings:"tnum"}
+button,a{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:max(16px,min(32px,4vw))}
+.tile{padding-block:clamp(48px,8vw,80px)}
+.t-white{background:var(--white)}.t-parch{background:var(--parch)}.t-dark{background:var(--tile1);color:var(--on-dark)}.t-dark2{background:var(--tile2);color:var(--on-dark)}
+h1,h2,h3{font-weight:600;margin:0;color:inherit}
+h1{font-size:clamp(28px,5vw,56px);line-height:1.07;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.01em}
+.nw{white-space:nowrap}
+.eyebrow{margin:0;font-size:14px;font-weight:600;letter-spacing:-.224px;color:var(--ink48)}
+.t-dark .eyebrow{color:var(--muted-dark)}
+.gnav{background:var(--black);color:var(--on-dark)}
+.gnav .wrap{height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;letter-spacing:-.12px}
+.gnav b{font-weight:600}
+.gnav span{color:var(--muted-dark)}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:28px}
+.race-l .btns{justify-content:flex-start;gap:12px}.t-dark .btn:not(.pri){border-color:var(--sky);color:var(--sky)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--blue);background:transparent;color:var(--blue);border-radius:9999px;padding:11px 22px;min-height:44px;font-size:17px;font-weight:400;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.sm{padding:4px 14px;min-height:30px;font-size:14px;letter-spacing:-.224px}
+.btn:active,.tab:active,.chip:active{transform:scale(.95)}
+.rcard{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:32px clamp(32px,5vw,64px);align-items:center}
+.dday{font-size:clamp(80px,11vw,140px);font-weight:600;line-height:.95;letter-spacing:-.03em;margin-top:12px}
+.race-l p.ri{margin:20px 0 0;font-size:17px;color:var(--muted-dark)}
+.brief{background:var(--white);color:var(--ink);border-radius:18px;padding:clamp(20px,3vw,28px)}
+.bf-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bf-top span{color:var(--ink48);font-size:14px}
+.bf-note{margin:12px 0 0;color:var(--ink80)}
+.bf-lab{margin:16px 0 0;font-size:14px;color:var(--ink48)}
+.bf-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:6px 0 12px}
+.bf-h h3{font-size:clamp(24px,2.6vw,28px);line-height:1.14;letter-spacing:-.01em}
+.bigkm{font-size:clamp(34px,4vw,40px);font-weight:600;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.bigkm small{font-size:17px;font-weight:400;margin-left:2px;color:var(--ink48);letter-spacing:0}
+.rx{padding:14px 16px;border-radius:11px;background:var(--parch);color:var(--ink);font-size:17px}
+.rx p{margin:0}
+.rx p+p,.rx p+.rxl,.rx .rxl+p{margin-top:6px}
+.rxl{margin:0;padding-left:1.15em}
+.rxl li{margin:3px 0}
+.rxl li::marker{color:var(--ink48)}
+.rxl ul{margin:2px 0 4px;padding-left:1.1em;list-style:circle;font-size:15px;color:var(--ink80)}
+.bf-more{margin:16px 0 0;display:grid;gap:8px}
+.bf-more div{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;align-items:baseline;padding-top:8px;border-top:1px solid var(--hair)}
+.bf-more dt{color:var(--ink48);font-size:14px}
+.bf-more dd{margin:0}
+.bf-more button{border:0;background:none;padding:0;text-align:left;cursor:pointer;color:var(--blue)}
+.ctl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center;margin:24px 0 20px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{border:1px solid var(--hair);background:var(--white);color:var(--ink);border-radius:9999px;padding:10px 18px;min-height:44px;cursor:pointer;display:flex;gap:8px;align-items:baseline;font-size:14px;letter-spacing:-.224px}
+.tab small{font-size:12px;color:var(--ink48)}
+.tab[aria-selected=true]{border:2px solid var(--focus);padding:9px 17px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--hair);background:var(--white);border-radius:9999px;padding:6px 14px 6px 10px;min-height:40px;font-size:14px;letter-spacing:-.224px;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{border:2px solid var(--focus);padding:5px 13px 5px 9px}
+.sw{width:14px;height:14px;border-radius:50%;background:var(--white);flex:none;border:1px solid var(--chip)}
+.sw.rec,.sw.ar,.sw.long{background:rgb(var(--t));border-color:rgb(var(--t))}
+.sw.pt{background:#fff3f1;border-color:#d9534f}
+.sw.rest{background:transparent;border:1px dashed var(--ink48)}
+.sw.race{background:var(--black);border-color:var(--black)}
+.rec{--t:167 229 211}.ar{--t:244 197 168}.long{--t:200 184 224}
+.mh p{margin:8px 0 0;color:var(--ink48);font-size:14px;letter-spacing:-.224px}
+.cal{display:grid;gap:8px}
+.wd,.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 112px;gap:8px}
+.wd span{font-size:12px;font-weight:600;color:var(--ink48);padding:0 6px}
+.wk{border-radius:18px;transition:background .6s}
+.wk.flash{background:var(--chip)}
+.day{container-type:inline-size;display:flex;flex-direction:column;gap:3px;min-height:128px;padding:10px;border:1px solid var(--hair);border-radius:11px;background:var(--white);color:var(--ink);text-align:left;cursor:pointer;letter-spacing:-.224px}
+.day.rec,.day.ar,.day.long{background:rgb(var(--t) / .55);border-color:rgb(var(--t))}
+.day.pt{background:#fff3f1;border-color:#e8a29b}
+.day.pt .km{color:#b0302a}
+.day.race{background:var(--black);border-color:var(--black);color:#fff}
+.day.rest{background:transparent;border:1px dashed var(--chip);color:var(--ink48)}
+.day.out{visibility:hidden}
+.day.off{background:none;border-color:transparent;cursor:default;color:var(--chip)}
+.wk.pre .day{min-height:36px}
+.day.today{outline:2px solid var(--focus);outline-offset:2px}
+.r1{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.dn{font-size:12px;opacity:.72}
+.dn b{font-weight:400}
+.dn i{font-style:normal;display:none}
+.km{font-size:19px;font-weight:600;line-height:1;white-space:nowrap;letter-spacing:-.02em}
+.km small{font-size:12px;font-weight:400;margin-left:1px;letter-spacing:0}
+.t{font-size:14px;font-weight:600;margin-top:4px;line-height:1.29}
+.lns{display:flex;flex-direction:column;gap:1px;margin-top:2px}
+.ln{font-size:12px;line-height:1.4;opacity:.85}
+.ln.pr{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:6px}
+.ln .dist{font-weight:600;white-space:nowrap}
+.ln .pace{white-space:nowrap;margin-left:auto}
+/* 칸이 좁으면 모든 줄을 똑같이 거리 아래 페이스로 (일부만 꺾이지 않게) */
+@container (max-width:124px){.ln.pr{flex-direction:column}.ln .pace{margin-left:0}}
+body[data-f] .day:not(.out):not(.off):not(.sel){opacity:.2}
+.sum{display:flex;flex-direction:column;gap:2px;padding:10px 4px 10px 14px;color:var(--ink48);font-size:12px}
+.sum .wn{color:var(--ink);font-weight:600;font-size:14px}
+.sum .sk{color:var(--ink);font-size:28px;font-weight:600;line-height:1.14;letter-spacing:-.02em}
+.sum .sk small{font-size:14px;font-weight:400;margin-left:2px;color:var(--ink48);letter-spacing:0}
+.badge{align-self:flex-start;margin-top:6px;padding:3px 10px;border-radius:9999px;background:var(--white);border:1px solid var(--hair);color:var(--ink);font-size:12px}
+.vread{margin:12px 0 0;color:var(--muted-dark);min-height:3em;max-width:46em}
+.chart{display:flex;gap:16px;margin-top:32px;padding-bottom:30px}
+.pg{flex:var(--k) 1 0;display:flex;flex-direction:column}
+.pcols{position:relative;display:flex;gap:8px;height:262px}
+.pcols::after{content:"";position:absolute;left:0;right:0;bottom:28px;border-top:1px solid rgb(255 255 255 / .25)}
+.bc{flex:1 1 0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border:0;background:none;padding:0;cursor:pointer;color:var(--on-dark)}
+.bv{font-size:12px;font-weight:600;margin-bottom:6px;white-space:nowrap}
+.b{width:100%;max-width:44px;height:calc(var(--h) * 200px);background:var(--parch);border-radius:5px 5px 0 0}
+.bc.lite .b{background:#6e6e73}
+.bc.cur .b{box-shadow:0 0 0 2px var(--tile2),0 0 0 4px var(--sky)}
+.bc:hover .b,.bc.on .b{opacity:.82}
+.bn{height:28px;line-height:28px;font-size:12px;color:var(--muted-dark)}
+.bn b{font-weight:400}
+.bn i{font-style:normal;display:none}
+.br{position:relative;height:9px;margin:6px 3px 0;border:1px solid var(--muted-dark);border-top:0;border-radius:0 0 3px 3px}
+.br span{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:14px;color:var(--on-dark);white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:48px 72px}
+.cols h2{margin-bottom:16px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:12px 4px;border-bottom:1px solid var(--hair);text-align:left}
+th{color:var(--ink48);font-weight:600;font-size:14px;letter-spacing:-.224px}
+td.p{text-align:right;white-space:nowrap}
+.note{color:var(--ink48);margin:14px 0 0;font-size:14px;letter-spacing:-.224px}
+.cols h2.sub{font-size:clamp(24px,2.6vw,28px);margin:36px 0 8px}
+.cols .calc-h h2,.cols h2.sub{font-size:clamp(24px,2.6vw,28px)}
+.vt th,.vt td{padding-block:9px;text-align:right;white-space:nowrap;padding-inline:4px;font-variant-numeric:tabular-nums}
+.vt th:first-child,.vt td:first-child{text-align:left}
+.vt td:first-child{font-weight:600}
+.calc{margin-top:36px;container-type:inline-size}
+.calc-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.cols .calc-h h2{margin:0}
+.seg{display:inline-flex;background:var(--parch);border-radius:9999px;padding:3px}
+.seg button{border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink80);padding:6px 16px;min-height:34px;border-radius:9999px;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--white);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--chip)}
+.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.flds{display:flex;flex-wrap:wrap;gap:10px 8px}.flds .fld{flex:1.2 1 190px;margin:0}.flds #cf-time{flex:1.5 1 220px}
+@container (max-width:480px){.flds .fld,.flds #cf-time{flex-basis:100%}}.fld[hidden]{display:none}
+.fld .l{display:block;margin-bottom:6px;font-size:14px;font-weight:600;color:var(--ink48)}
+.box{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--chip);border-radius:11px;background:var(--white)}
+.box:focus-within{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)}
+.box input{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;font:inherit;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.box em{font-style:normal;font-size:14px;color:var(--ink48);white-space:nowrap}
+.box em+select{margin-left:-2px}
+.box select{border:0;border-left:1px solid var(--hair);padding-left:8px;background:transparent;font:inherit;font-size:14px;color:var(--blue);cursor:pointer}
+.hms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hms.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.out{margin:12px 0 0;border-top:1px solid var(--hair)}
+.out div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.out dt{color:var(--ink80)}
+.out dd{margin:0;font-size:21px;font-weight:600;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+.out dd small{margin-left:3px;font-size:14px;font-weight:400;color:var(--ink48)}
+.ph{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.ph b{font-weight:600}
+.foot{background:var(--parch);color:var(--ink80);padding-block:48px 64px}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;align-items:baseline}
+.foot h2{font-size:21px;letter-spacing:.231px;color:var(--ink)}
+.foot p{margin:0;font-size:12px;letter-spacing:-.12px;color:var(--ink48)}
+.scrim{position:fixed;inset:0;background:rgb(0 0 0 / .45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.scrim[hidden]{display:none}
+.sheet{background:var(--white);color:var(--ink);border-radius:18px;width:min(560px,100%);max-height:88vh;overflow:auto;padding:28px}
+.sh-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sh-date{margin:0;color:var(--ink48);font-size:14px;letter-spacing:-.224px}
+.x{border:0;background:rgb(210 210 215 / .64);border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer;flex:none;color:var(--ink)}
+.sh-c{display:inline-flex;align-items:center;gap:8px;font-size:14px;letter-spacing:-.224px}
+.sheet .sh-c{margin-top:8px}
+.sh-w{margin:16px 0 0;color:var(--ink48);font-size:14px;letter-spacing:-.224px}
+.sh-nav{display:flex;justify-content:space-between;gap:8px;margin-top:24px}
+.sh-nav button:disabled{opacity:.35;cursor:default}
+@media(max-width:1000px){.wd,.wk{grid-template-columns:repeat(7,minmax(0,1fr)) 112px;gap:6px}.day{padding:9px}.pcols{gap:4px}.chart{gap:12px}.bv{font-size:11px}}
+@media(max-width:759px){
+.rcard{grid-template-columns:minmax(0,1fr)}
+.wd{display:none}
+.wk{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+.wk.pre{display:none}
+.sum{order:-1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 10px;border-bottom:1px solid var(--hair);padding:0 0 8px}
+.sum .sk{font-size:24px}
+.badge{margin-top:0}
+.day{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"dn t km" "dn ln km";align-content:center;column-gap:10px;row-gap:2px;min-height:56px;padding:10px 12px}
+.day.out,.day.off{display:none}
+.day.rest{min-height:44px;padding-block:8px}
+.r1{display:contents}
+.dn{grid-area:dn;display:flex;flex-direction:column;align-items:flex-start;opacity:1;line-height:1.1}
+.dn b{font-size:21px;font-weight:600}
+.dn i{display:block;font-size:12px;opacity:.75}
+.km{grid-area:km;align-self:center}
+.t{grid-area:t;margin:0}
+.lns{grid-area:ln}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+.tab{flex-direction:column;align-items:center;gap:0;padding:6px 4px;line-height:1.3;border-radius:18px}
+.tab[aria-selected=true]{padding:5px 3px}
+.chart{flex-direction:column;gap:14px;padding-bottom:0}
+.pg{flex:none;display:grid;grid-template-columns:34px minmax(0,1fr)}
+.pcols{order:2;height:auto;flex-direction:column;gap:2px}
+.pcols::after{display:none}
+.br{order:1;height:auto;width:9px;margin:4px 0 4px 22px;border:1px solid var(--muted-dark);border-right:0;border-radius:3px 0 0 3px}
+.br span{top:50%;left:auto;right:14px;transform:translateY(-50%);writing-mode:vertical-rl;font-size:12px}
+.bc{display:grid;grid-template-columns:78px minmax(0,1fr) 46px;grid-template-areas:"bn b bv";align-items:center;height:30px;column-gap:8px}
+.bn{grid-area:bn;height:auto;line-height:1.2;text-align:left}
+.bn i{display:inline}
+.b{grid-area:b;justify-self:start;width:calc(var(--h) * 100%);max-width:none;height:14px;border-radius:0 5px 5px 0}
+.bv{grid-area:bv;margin:0;text-align:right;font-size:13px}
+.scrim{align-items:flex-end;padding:0}
+.sheet{border-radius:18px 18px 0 0;width:100%;max-height:86vh;padding:24px 20px max(24px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.wk{transition:none}.btn:active,.tab:active,.chip:active{transform:none}}
+</style>
+</head>
+<body>
+<nav class="gnav"><div class="wrap"><a href="../" style="font-weight:600;text-decoration:none">Zef Run Coach</a><span id="upd"></span></div></nav>
+<section class="tile t-dark"><div class="wrap rcard">
+  <div class="race-l"><p class="eyebrow">동아 Full까지</p><div class="dday" id="dday"></div><p class="ri" id="rinfo"></p><div class="btns"><button class="btn pri" id="go-cal">달력 보기</button><button class="btn" id="go-vol">주간 거리 흐름</button></div></div>
+  <div class="brief" id="brief"></div>
+</div></section>
+<main class="tile t-parch" id="calsec"><div class="wrap">
+  <div class="mh" id="mh"></div>
+  <div class="ctl"><div class="tabs" id="tabs" role="tablist" aria-label="월"></div><div class="legend" id="legend" aria-label="구분 강조"></div></div>
+  <div class="cal" id="cal"></div>
+</div></main>
+<section class="tile t-dark2" id="volsec"><div class="wrap">
+  <h2>주간 거리 흐름</h2>
+  <p class="vread" id="vread" aria-live="polite"></p>
+  <div class="chart" id="chart"></div>
+</div></section>
+<section class="tile t-white"><div class="wrap cols">
+  <div><h2>페이스 기준</h2><table><thead><tr><th>구분</th><th style="text-align:right">페이스 (/km)</th></tr></thead><tbody id="paces"></tbody></table></div>
+  <div><h2>훈련 단계</h2><div id="phases"></div>    <div class="calc">
+      <div class="calc-h"><h2>페이스 계산기</h2><div class="seg" id="c-seg" role="tablist" aria-label="계산할 값"><button role="tab" data-m="pace" aria-selected="true">페이스</button><button role="tab" data-m="dist" aria-selected="false">거리</button><button role="tab" data-m="time" aria-selected="false">시간</button></div></div>
+      <div class="flds"><div class="fld" id="cf-dist"><span class="l">거리</span><div class="box"><input id="c-d" inputmode="decimal" value="42.195" aria-label="거리 km"><em>km</em><select id="c-ds" aria-label="대회 거리"><option value="">직접</option><option value="5">5K</option><option value="10">10K</option><option value="21.0975">Half</option><option value="42.195" selected>Full</option></select></div></div>
+      <div class="fld" id="cf-time"><span class="l">시간</span><div class="hms"><div class="box"><input id="c-h" inputmode="numeric" value="2" aria-label="시간"><em>시간</em></div><div class="box"><input id="c-m" inputmode="numeric" value="43" aria-label="분"><em>분</em></div><div class="box"><input id="c-s" inputmode="numeric" value="0" aria-label="초"><em>초</em></div></div></div>
+      <div class="fld" id="cf-pace" hidden><span class="l">페이스 (/km)</span><div class="hms two"><div class="box"><input id="c-pm" inputmode="numeric" value="3" aria-label="페이스 분"><em>분</em></div><div class="box"><input id="c-ps" inputmode="numeric" value="52" aria-label="페이스 초"><em>초</em></div></div></div></div>
+      <dl class="out" id="c-out" aria-live="polite"></dl>
+    </div>
+    <h2 class="sub">VDOT별 기록</h2><table class="vt"><thead><tr><th>VDOT</th><th>5K</th><th>10K</th><th>Half</th><th>Full</th></tr></thead><tbody id="vdot"></tbody></table></div>
+</div></section>
+<footer class="foot"><div class="wrap"><h2 id="fbrand">Zef Run Coach</h2><p id="foot"></p></div></footer>
+<div class="scrim" id="scrim" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+  <div class="sh-top"><p class="sh-date" id="sh-date"></p><button class="x" id="sh-x" aria-label="닫기">×</button></div>
+  <div id="sh-body"></div>
+  <div class="sh-nav"><button class="btn" id="sh-prev">← 전날</button><button class="btn" id="sh-next">다음 날 →</button></div>
+</div></div>
+<script>
+{
+const D = {"title": "2027 동아마라톤 훈련 달력", "brand": "Zef Run Coach", "updated": "2026-12-04", "race": {"name": "2027 동아마라톤", "date": "2027-03-21", "time": "07:30", "goal": "A 2:43 · B 2:45-2:46"}, "start": "2026-12-06", "end": "2027-03-21", "phases": [{"name": "베이스기", "from": "2026-12-06", "to": "2027-01-16", "note": "AR·장거리로 볼륨 쌓기"}, {"name": "전환기", "from": "2027-01-17", "to": "2027-02-27", "note": "역치·MP"}, {"name": "경기기", "from": "2027-02-28", "to": "2027-03-21", "note": "테이퍼, 강도 유지"}], "paces": [["회복", "5:30-6:20"], ["조깅 (E)", "4:50-5:30"], ["장거리 (L)", "4:45-5:20"], ["AR", "4:15-4:35"], ["MP", "3:58-4:03"], ["Half (HMP)", "3:49"], ["역치 (T)", "3:45-3:50"], ["VO2max (I)", "3:27-3:32"], ["Repetition (R)", "3:12-3:17"]], "weeks": [{"start": "2026-12-06", "phase": "베이스", "tag": "D-100"}, {"start": "2026-12-13", "phase": "베이스", "tag": ""}, {"start": "2026-12-20", "phase": "베이스", "tag": "회복주"}, {"start": "2026-12-27", "phase": "베이스", "tag": ""}, {"start": "2027-01-03", "phase": "베이스", "tag": ""}, {"start": "2027-01-10", "phase": "베이스", "tag": ""}, {"start": "2027-01-17", "phase": "전환", "tag": ""}, {"start": "2027-01-24", "phase": "전환", "tag": "회복주"}, {"start": "2027-01-31", "phase": "전환", "tag": ""}, {"start": "2027-02-07", "phase": "전환", "tag": ""}, {"start": "2027-02-14", "phase": "전환", "tag": ""}, {"start": "2027-02-21", "phase": "전환", "tag": "회복주"}, {"start": "2027-02-28", "phase": "경기", "tag": "테이퍼"}, {"start": "2027-03-07", "phase": "경기", "tag": "테이퍼"}, {"start": "2027-03-14", "phase": "경기", "tag": "테이퍼"}, {"start": "2027-03-21", "phase": "경기", "tag": "대회 주"}], "days": {"2026-12-06": {"cat": "대회", "short": "부산 Full", "lines": ["부산브릿지 Full (09:00)", "WU 1-2 + Full 42.2km L 3:10-3:30 (4:30-4:59/km)"], "km": 44, "pt": 42.2, "cell": ["Full 42.2km", "@4:30-4:59 (3:10-3:30)"]}, "2026-12-08": {"cat": "회복", "short": "회복", "lines": ["회복 4km@5:30-6:20"], "km": 4, "pt": 0.0}, "2026-12-09": {"cat": "조깅", "short": "조깅", "lines": ["조깅 5km"], "km": 5, "pt": 0.0}, "2026-12-10": {"cat": "조깅", "short": "조깅", "lines": ["조깅 6km + 스트라이드 20초 x 6"], "km": 6, "pt": 0.0}, "2026-12-11": {"cat": "회복", "short": "회복", "lines": ["회복 4km@5:30-6:20 (D-100)"], "km": 4, "pt": 0.0}, "2026-12-12": {"cat": "장거리", "short": "장거리 20km", "lines": ["장거리 20km@4:45-5:20"], "km": 20, "pt": 0.0, "cell": ["@4:45-5:20"]}, "2026-12-13": {"cat": "회복", "short": "회복", "lines": ["회복 8km@5:30-6:20"], "km": 8, "pt": 0.0}, "2026-12-15": {"cat": "AR", "short": "AR 6km", "lines": ["WU 2 + AR 6km@4:15-4:35 + CD 2 = 10km"], "km": 10, "pt": 6, "cell": ["@4:15-4:35"]}, "2026-12-16": {"cat": "조깅", "short": "조깅", "lines": ["조깅 8km"], "km": 8, "pt": 0.0}, "2026-12-17": {"cat": "AR", "short": "AR 6km", "lines": ["WU 2 + AR 6km@4:15-4:35 + CD 2 = 10km"], "km": 10, "pt": 6, "cell": ["@4:15-4:35"]}, "2026-12-18": {"cat": "회복", "short": "회복", "lines": ["회복 6km@5:30-6:20"], "km": 6, "pt": 0.0}, "2026-12-19": {"cat": "장거리", "short": "장거리 30km", "lines": ["장거리 30km@4:45-5:20"], "km": 30, "pt": 0.0, "cell": ["@4:45-5:20"]}, "2026-12-20": {"cat": "회복", "short": "회복", "lines": ["회복 8km@5:30-6:20"], "km": 8, "pt": 0.0}, "2026-12-22": {"cat": "AR", "short": "빌드업 AR 12km", "lines": ["BU AR", "WU 2 + (4km@4:35 → 4km@4:25 → 4km@4:15) + CD 2 = 16km"], "km": 16, "pt": 12, "cell": ["4+4+4km", "4:35→4:25→4:15"]}, "2026-12-23": {"cat": "조깅", "short": "조깅", "lines": ["조깅 14km"], "km": 14, "pt": 0.0}, "2026-12-24": {"cat": "조깅", "short": "조깅", "lines": ["조깅 12km (그날 조절)"], "km": 12, "pt": 0.0}, "2026-12-25": {"cat": "휴식", "short": "휴식", "lines": ["휴식 (일정)"], "km": 0, "pt": 0.0}, "2026-12-26": {"cat": "휴식", "short": "휴식", "lines": ["휴식 (일정)"], "km": 0, "pt": 0.0}, "2026-12-27": {"cat": "장거리", "short": "장거리 24km", "lines": ["장거리 24km: 18km@4:45-5:20 + 마지막 6km@4:20-4:30"], "km": 24, "pt": 6, "cell": ["18km @4:45-5:20", "+6km @4:20-4:30"]}, "2026-12-29": {"cat": "AR", "short": "빌드업 AR 10km", "lines": ["BU AR", "WU 2 + (4km@4:35 → 3km@4:25 → 3km@4:15) + CD 2 = 14km"], "km": 14, "pt": 10, "cell": ["4+3+3km", "4:35→4:25→4:15"]}, "2026-12-30": {"cat": "조깅", "short": "조깅", "lines": ["조깅 14km"], "km": 14, "pt": 0.0}, "2026-12-31": {"cat": "휴식", "short": "휴식", "lines": ["휴식"], "km": 0, "pt": 0.0}, "2027-01-01": {"cat": "AR", "short": "AR 8km", "lines": ["WU 2 + AR 8km@4:15-4:35 + CD 2 = 12km"], "km": 12, "pt": 8, "cell": ["@4:15-4:35"]}, "2027-01-02": {"cat": "조깅", "short": "조깅", "lines": ["조깅 8km + 스트라이드 20초 x 4 (5k 전날)"], "km": 8, "pt": 0.0}, "2027-01-03": {"cat": "대회", "short": "새해 알몸마라톤 5k", "lines": ["새해 알몸마라톤 5k (10:00)", "WU 2 + 5k + CD 2 = 9km"], "km": 9, "pt": 5, "cell": ["5k"]}, "2027-01-05": {"cat": "AR", "short": "AR 10km", "lines": ["WU 2 + AR 10km@4:15-4:35 + CD 2 = 14km"], "km": 14, "pt": 10, "cell": ["@4:15-4:35"]}, "2027-01-06": {"cat": "조깅", "short": "조깅", "lines": ["조깅 16km"], "km": 16, "pt": 0.0}, "2027-01-07": {"cat": "AR", "short": "AR 8km", "lines": ["WU 2 + AR 8km@4:15-4:35 + CD 2 = 12km"], "km": 12, "pt": 8, "cell": ["@4:15-4:35"]}, "2027-01-08": {"cat": "조깅", "short": "조깅", "lines": ["조깅 14km"], "km": 14, "pt": 0.0}, "2027-01-09": {"cat": "조깅", "short": "조깅", "lines": ["조깅 8km + 스트라이드 20초 x 4 (여수 전날)"], "km": 8, "pt": 0.0}, "2027-01-10": {"cat": "대회", "short": "여수 Full", "lines": ["여수 Full (09:30)", "WU 1-2 + Full 42.2km L 3:10-3:30 (4:30-4:59/km)"], "km": 44, "pt": 42.2, "cell": ["Full 42.2km", "@4:30-4:59 (3:10-3:30)"]}, "2027-01-12": {"cat": "회복", "short": "회복", "lines": ["회복 6km@5:30-6:20"], "km": 6, "pt": 0.0}, "2027-01-13": {"cat": "조깅", "short": "조깅", "lines": ["조깅 8km"], "km": 8, "pt": 0.0}, "2027-01-14": {"cat": "AR", "short": "AR 6km", "lines": ["WU 2 + AR 6km@4:15-4:35 + CD 2 = 10km"], "km": 10, "pt": 6, "cell": ["@4:15-4:35"]}, "2027-01-15": {"cat": "조깅", "short": "조깅", "lines": ["조깅 8km"], "km": 8, "pt": 0.0}, "2027-01-16": {"cat": "장거리", "short": "장거리 16km", "lines": ["장거리 16km@4:45-5:20"], "km": 16, "pt": 0.0, "cell": ["@4:45-5:20"]}, "2027-01-17": {"cat": "회복", "short": "회복", "lines": ["회복 10km@5:30-6:20"], "km": 10, "pt": 0.0}, "2027-01-19": {"cat": "AR", "short": "AR 12km", "lines": ["WU 2 + AR 12km@4:15-4:35 + CD 2 = 16km"], "km": 16, "pt": 12, "cell": ["@4:15-4:35"]}, "2027-01-20": {"cat": "조깅", "short": "조깅", "lines": ["조깅 14km"], "km": 14, "pt": 0.0}, "2027-01-21": {"cat": "포인트", "short": "크루즈 인터벌", "lines": ["크루즈 인터벌", "WU 2 + (2k@3:45-3:50 + 0.4k@5:00-5:30) x 4 + CD 2 = 13.6km"], "km": 13.6, "pt": 9.6, "cell": ["2km x 4 @3:45-3:50", "회복 0.4km @5:00-5:30"]}, "2027-01-22": {"cat": "조깅", "short": "조깅", "lines": ["조깅 12km"], "km": 12, "pt": 0.0}, "2027-01-23": {"cat": "장거리", "short": "장거리 33km", "lines": ["장거리 33km: 25km@4:45-5:20 + 마지막 8km MP@3:58-4:03"], "km": 33, "pt": 8, "cell": ["25km @4:45-5:20", "+8km MP @3:58-4:03"]}, "2027-01-24": {"cat": "회복", "short": "회복", "lines": ["회복 8km@5:30-6:20"], "km": 8, "pt": 0.0}, "2027-01-26": {"cat": "AR", "short": "AR 8km", "lines": ["WU 2 + AR 8km@4:15-4:35 + CD 2 = 12km"], "km": 12, "pt": 8, "cell": ["@4:15-4:35"]}, "2027-01-27": {"cat": "조깅", "short": "조깅", "lines": ["조깅 12km"], "km": 12, "pt": 0.0}, "2027-01-28": {"cat": "포인트", "short": "크루즈 인터벌", "lines": ["크루즈 인터벌", "WU 2 + (2k@3:45-3:50 + 0.4k@5:00-5:30) x 4 + CD 2 = 13.6km"], "km": 13.6, "pt": 9.6, "cell": ["2km x 4 @3:45-3:50", "회복 0.4km @5:00-5:30"]}, "2027-01-29": {"cat": "회복", "short": "회복", "lines": ["회복 8km@5:30-6:20"], "km": 8, "pt": 0.0}, "2027-01-30": {"cat": "장거리", "short": "장거리 22km", "lines": ["장거리 22km: 16km@4:45-5:20 + 마지막 6km@4:20-4:30"], "km": 22, "pt": 6, "cell": ["16km @4:45-5:20", "+6km @4:20-4:30"]}, "2027-01-31": {"cat": "회복", "short": "회복", "lines": ["회복 10km@5:30-6:20"], "km": 10, "pt": 0.0}, "2027-02-02": {"cat": "포인트", "short": "1km 인터벌", "lines": ["VO2max", "WU 3 + (1k@3:27-3:32 + 0.4k@5:30-6:00) x 5 + CD 2 = 12km"], "km": 12, "pt": 7, "cell": ["1km x 5 @3:27-3:32", "회복 0.4km @5:30-6:00"]}, "2027-02-03": {"cat": "조깅", "short": "조깅", "lines": ["조깅 14km"], "km": 14, "pt": 0.0}, "2027-02-04": {"cat": "조깅", "short": "조깅", "lines": ["조깅 12km + 스트라이드 20초 x 6"], "km": 12, "pt": 0.0}, "2027-02-05": {"cat": "조깅", "short": "조깅", "lines": ["조깅 8km"], "km": 8, "pt": 0.0}, "2027-02-06": {"cat": "포인트", "short": "3km x 10", "lines": ["3k x 10 (대구 3주 전 점검)", "WU 3 + 3k x 10 (1-7개째@3:58-4:03, 8-10개째 @3:49, 사이 회복 0.6k@5:00-5:30 x 9) + CD 2 = 40.4km"], "km": 40.4, "pt": 30, "cell": ["1-7개 @3:58-4:03", "8-10개 @3:49", "회복 0.6km @5:00-5:30"]}, "2027-02-07": {"cat": "회복", "short": "회복", "lines": ["회복 12km@5:30-6:20"], "km": 12, "pt": 0.0}, "2027-02-09": {"cat": "AR", "short": "AR 10km", "lines": ["WU 2 + AR 10km@4:15-4:35 + CD 2 = 14km"], "km": 14, "pt": 10, "cell": ["@4:15-4:35"]}, "2027-02-10": {"cat": "조깅", "short": "조깅", "lines": ["조깅 16km"], "km": 16, "pt": 0.0}, "2027-02-11": {"cat": "포인트", "short": "1km 인터벌 (하프 전 자극)", "lines": ["1km 인터벌 (하프 전 자극)", "WU 2 + (1k@3:40-3:45 + 0.4k@5:00-5:30) x 3 + CD 2 = 8.2km"], "km": 8.2, "pt": 4.2, "cell": ["1km x 3 @3:40-3:45", "회복 0.4km @5:00-5:30"]}, "2027-02-12": {"cat": "조깅", "short": "조깅", "lines": ["조깅 8km + 스트라이드 20초 x 4 (Half 전날)"], "km": 8, "pt": 0.0}, "2027-02-13": {"cat": "대회", "short": "고흥 Half", "lines": ["고흥 누리호 Half 전력 (09:00)", "WU 2 + 21.1km + CD 2 = 25km"], "km": 25, "pt": 21.1, "cell": ["Half 21.1km 전력"]}, "2027-02-14": {"cat": "회복", "short": "회복", "lines": ["회복 12km@5:30-6:20"], "km": 12, "pt": 0.0}, "2027-02-16": {"cat": "AR", "short": "AR 10km", "lines": ["WU 2 + AR 10km@4:15-4:35 + CD 2 = 14km"], "km": 14, "pt": 10, "cell": ["@4:15-4:35"]}, "2027-02-17": {"cat": "조깅", "short": "조깅", "lines": ["조깅 18km"], "km": 18, "pt": 0.0}, "2027-02-18": {"cat": "포인트", "short": "크루즈 인터벌 + MP", "lines": ["크루즈 인터벌 + MP", "WU 2 + (2k@3:45-3:50 + 0.4k@5:00-5:30) x 5 + MP 4km@3:58-4:03 + CD 2 = 20km"], "km": 20, "pt": 16, "cell": ["2km x 5 @3:45-3:50", "회복 0.4km @5:00-5:30", "+MP 4km @3:58-4:03"]}, "2027-02-19": {"cat": "조깅", "short": "조깅", "lines": ["조깅 14km"], "km": 14, "pt": 0.0}, "2027-02-20": {"cat": "장거리", "short": "장거리 26km", "lines": ["장거리 26km: 16km@4:45-5:20 + 마지막 10km MP@3:58-4:03"], "km": 26, "pt": 10, "cell": ["16km @4:45-5:20", "+10km MP @3:58-4:03"]}, "2027-02-21": {"cat": "회복", "short": "회복", "lines": ["회복 12km@5:30-6:20"], "km": 12, "pt": 0.0}, "2027-02-23": {"cat": "AR", "short": "AR 10km", "lines": ["WU 2 + AR 10km@4:15-4:35 + CD 2 = 14km"], "km": 14, "pt": 10, "cell": ["@4:15-4:35"]}, "2027-02-24": {"cat": "조깅", "short": "조깅", "lines": ["조깅 16km"], "km": 16, "pt": 0.0}, "2027-02-25": {"cat": "포인트", "short": "MP 8km", "lines": ["WU 2 + MP 8km@3:58-4:03 + CD 2 = 12km"], "km": 12, "pt": 8, "cell": ["@3:58-4:03"]}, "2027-02-26": {"cat": "조깅", "short": "조깅", "lines": ["조깅 12km"], "km": 12, "pt": 0.0}, "2027-02-27": {"cat": "조깅", "short": "조깅", "lines": ["조깅 6km + 스트라이드 20초 x 4 (대구 전날)"], "km": 6, "pt": 0.0}, "2027-02-28": {"cat": "대회", "short": "대구 Full", "lines": ["대구 Full (08:00)", "WU 1-2 + Full 42.2km 목표 sub3 (4:10-4:14/km)"], "km": 44, "pt": 42.2, "cell": ["Full 42.2km", "sub3 @4:10-4:14"]}, "2027-03-02": {"cat": "회복", "short": "회복", "lines": ["회복 4km@5:30-6:20"], "km": 4, "pt": 0.0}, "2027-03-03": {"cat": "조깅", "short": "조깅", "lines": ["조깅 5km"], "km": 5, "pt": 0.0}, "2027-03-04": {"cat": "조깅", "short": "조깅", "lines": ["조깅 10km"], "km": 10, "pt": 0.0}, "2027-03-05": {"cat": "회복", "short": "회복", "lines": ["회복 4km@5:30-6:20"], "km": 4, "pt": 0.0}, "2027-03-06": {"cat": "조깅", "short": "조깅", "lines": ["조깅 4km + 스트라이드 20초 x 4 (MP 20km 전날)"], "km": 4, "pt": 0.0}, "2027-03-07": {"cat": "포인트", "short": "MP 20km", "lines": ["MP 20km", "WU 2 + MP 20km@3:58-4:03 + CD 1 = 23km"], "km": 23, "pt": 20, "cell": ["@3:58-4:03"]}, "2027-03-09": {"cat": "조깅", "short": "조깅", "lines": ["조깅 7.5km"], "km": 7.5, "pt": 0.0}, "2027-03-10": {"cat": "포인트", "short": "1km 인터벌", "lines": ["VO2max", "WU 1.5 + (1k@3:27-3:32 + 0.4k@5:30-6:00) x 4 + CD 1 = 8.1km"], "km": 8.1, "pt": 5.6, "cell": ["1km x 4 @3:27-3:32", "회복 0.4km @5:30-6:00"]}, "2027-03-11": {"cat": "조깅", "short": "조깅", "lines": ["조깅 10km"], "km": 10, "pt": 0.0}, "2027-03-12": {"cat": "AR", "short": "AR 5km", "lines": ["WU 1 + AR 5km@4:15-4:35 + 스트라이드 20초 x 4 = 6km"], "km": 6, "pt": 5, "cell": ["@4:15-4:35", "+스트라이드 x 4"]}, "2027-03-13": {"cat": "조깅", "short": "조깅", "lines": ["조깅 6km + 스트라이드 20초 x 4"], "km": 6, "pt": 0.0}, "2027-03-14": {"cat": "포인트", "short": "피라미드 인터벌", "lines": ["피라미드 인터벌", "WU 1.5 + 3k@3:43-3:45 + (2k@3:40-3:42) x 2 + (1k@3:35-3:38) x 3 (사이 회복 0.4k@5:00-5:30 x 5) + CD 1 = 14.5km"], "km": 14.5, "pt": 12, "cell": ["3km @3:43-3:45", "2km x 2 @3:40-3:42", "1km x 3 @3:35-3:38", "회복 0.4km @5:00-5:30"]}, "2027-03-16": {"cat": "AR", "short": "AR 5km", "lines": ["WU 1.5 + AR 5km@4:15-4:35 = 6.5km"], "km": 6.5, "pt": 5, "cell": ["@4:15-4:35"]}, "2027-03-17": {"cat": "조깅", "short": "조깅", "lines": ["조깅 5km"], "km": 5, "pt": 0.0}, "2027-03-18": {"cat": "포인트", "short": "Repetition", "lines": ["Repetition", "WU 3 + (0.2k@3:12-3:17 + 0.2k@5:30-6:00) x 8 + CD 2 = 8.2km"], "km": 8.2, "pt": 3.2, "cell": ["200m x 8 @3:12-3:17", "회복 200m @5:30-6:00"]}, "2027-03-19": {"cat": "회복", "short": "회복", "lines": ["회복 5km@5:30-6:20"], "km": 5, "pt": 0.0}, "2027-03-20": {"cat": "조깅", "short": "조깅", "lines": ["조깅 4km + 스트라이드 20초 x 3 (동아 Full 전날)"], "km": 4, "pt": 0.0}, "2027-03-21": {"cat": "대회", "short": "동아 Full", "lines": ["동아 Full (07:30)", "WU 1-2 + Full 42.2km 목표 A 2:43 · B 2:45-2:46"], "km": 44, "pt": 42.2, "cell": ["Full 42.2km", "A 2:43 · B 2:45-2:46"]}}, "vdot_fulls": ["2:45:59", "2:43:59", "2:39:59"]};
+const CAT = {"회복":"rec","조깅":"easy","AR":"ar","포인트":"pt","장거리":"long","대회":"race","휴식":"rest"};
+const ORDER = ["회복","조깅","AR","포인트","장거리","대회","휴식"];
+const WD = "일월화수목금토";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const K = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+const add = (t, n) => new Date(t.getFullYear(), t.getMonth(), t.getDate() + n);
+const md = t => `${t.getMonth() + 1}/${t.getDate()}`;
+const mdw = t => `${md(t)}(${WD[t.getDay()]})`;
+const dd = (a, b) => Math.round((b - a) / 86400000);
+const tt = s => esc(s).replace(/\([^)]*\)/g, m => `<span class="nw">${m}</span>`);
+const f1 = x => (Math.round(x * 10) / 10).toLocaleString("ko-KR", {maximumFractionDigits: 1});
+const sw = c => `<span class="sw ${c}"></span>`;
+const TODAY = P(new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date()));
+const START = P(D.start), END = P(D.end), RACE = P(D.race.date);
+
+const day = k => {
+  if (D.days[k]) return D.days[k];
+  const t = P(k);
+  return t >= START && t <= END ? {cat: "휴식", short: "휴식", lines: ["휴식"], km: 0, pt: 0} : null;
+};
+const WEEKS = D.weeks.map((w, i) => {
+  const s = P(w.start); let km = 0, pt = 0;
+  for (let j = 0; j < 7; j++) { const v = day(K(add(s, j))); if (v) { km += v.km; pt += v.pt; } }
+  return {...w, n: i + 1, s, e: add(s, 6), km, pt};
+});
+const PEAK = Math.max(...WEEKS.map(w => w.km));
+const weekAt = t => WEEKS.find(w => t >= w.s && t <= w.e);
+const ratio = w => w.km && w.tag !== "대회 주" ? `포인트 ${(w.pt / w.km * 10).toFixed(2)} : ${(10 - w.pt / w.km * 10).toFixed(2)}` : "";
+const tagOf = w => w.tag === "테이퍼" ? `테이퍼 ${Math.round(w.km / PEAK * 100)}%` : (w.km === PEAK ? "최고 주간" : w.tag);
+const wline = w => `${w.n}주 · ${md(w.s)}-${md(w.e)} · ${f1(w.km)}km${ratio(w) ? " · " + ratio(w) : ""}${tagOf(w) ? " · " + tagOf(w) : ""}`;
+
+const months = [];
+for (let t = new Date(START.getFullYear(), START.getMonth(), 1); t <= END; t = new Date(t.getFullYear(), t.getMonth() + 1, 1)) months.push(t);
+const mstat = m => {
+  let km = 0; const c = {};
+  for (let t = new Date(m); t.getMonth() === m.getMonth(); t = add(t, 1)) { const v = day(K(t)); if (v) { km += v.km; c[v.cat] = (c[v.cat] || 0) + 1; } }
+  return {km, c};
+};
+const mkey = m => `m${m.getFullYear()}-${m.getMonth() + 1}`;
+const monthOf = t => months.find(m => m.getFullYear() === t.getFullYear() && m.getMonth() === t.getMonth());
+const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+$("upd").textContent = `갱신 ${D.updated.replaceAll("-", ".")}`;
+const left = dd(TODAY, RACE);
+$("dday").textContent = left > 0 ? `D-${left}` : left === 0 ? "D-DAY" : "완주";
+$("rinfo").innerHTML = `<span class="nw">${esc(D.race.name)}</span> · <span class="nw">${mdw(RACE)} ${esc(D.race.time)} 출발</span><br><span class="nw">목표 ${esc(D.race.goal)}</span>`;
+
+// 처방 한 줄을 WU·메인·CD 불릿으로 (합계 "= Nkm"는 큰 숫자로 이미 보여서 뺌)
+const splitTop = (s, sep) => {
+  const out = []; let d = 0, cur = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]; if (c === "(") d++; if (c === ")") d--;
+    if (!d && s.startsWith(sep, i)) { out.push(cur); cur = ""; i += sep.length - 1; continue; }
+    cur += c;
+  }
+  out.push(cur); return out.map(x => x.trim()).filter(Boolean);
+};
+const seg = s => s.replace(/(\d)k(?=@| x|\)|$)/g, "$1km").replace(/\s*@\s*/g, " @ ").replace(/^(WU|CD) ([\d.]+(?:-[\d.]+)?)$/, "$1 $2km").replace(/(^|\s)0\.2km/g, "$1200m");
+const rxItem = p => {
+  let m = p.match(/^\((.+)\) x (\d+)(?: \((.+)\))?$/);
+  if (m) {
+    const inner = splitTop(m[1], " + "), [d0, p0] = inner[0].split("@");
+    return [`${seg(d0)} x ${m[2]}${p0 ? ` @ ${p0}` : ""}`, inner.slice(1).map(x => "회복 " + seg(x)).concat(m[3] ? [seg(m[3])] : [])];
+  }
+  if ((m = p.match(/^\((.+ → .+)\)$/))) return ["빌드업", m[1].split(" → ").map(seg)];
+  if ((m = p.match(/^(.+?) \((.+, .+)\)$/))) return [seg(m[1]), m[2].split(", ").map(seg)];
+  return [seg(p), []];
+};
+const rxLine = x => {
+  let s = x.replace(/\s*=\s*[\d.]+km$/, ""), head = "";
+  const c = s.match(/^([^:()]+km): (.+)$/); if (c) [, head, s] = c;
+  const parts = splitTop(s, " + ");
+  if ((parts.length < 2 || parts.some(p => !/\d/.test(p))) && !head) return `<p>${esc(x.replace(/\s*@\s*/g, " @ "))}</p>`;
+  return `${head ? `<p>${esc(seg(head))}</p>` : ""}<ul class="rxl">${parts.map(p => { const [a, subs] = rxItem(p); return `<li>${esc(a)}${subs.length ? `<ul>${subs.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</li>`; }).join("")}</ul>`;
+};
+const rxHtml = v => v.lines.map(rxLine).join("");
+
+// 오늘의 훈련 브리핑: 오늘 처방 전체 + 내일 + 이번 주 (플랜 시작 전이면 첫 훈련)
+const focusDay = TODAY < START ? START : TODAY > END ? END : TODAY;
+(() => {
+  const desc = t => { const v = day(K(t)); return v.cat === "휴식" ? "휴식" : `${v.short} · ${f1(v.km)}km`; };
+  const block = t => {
+    const v = day(K(t));
+    return `<div class="bf-h"><h3>${tt(v.short)}</h3>${v.km ? `<span class="bigkm">${f1(v.km)}<small>km</small></span>` : ""}</div>
+      <span class="sh-c">${sw(CAT[v.cat])}${esc(v.cat)}</span>
+      ${v.cat === "휴식" ? `<p class="bf-note">오늘은 쉬는 날이에요.</p>` : `<div class="rx" style="margin-top:12px">${rxHtml(v)}</div>`}`;
+  };
+  const row = (k, html) => `<div><dt>${k}</dt><dd>${html}</dd></div>`;
+  const link = t => `<button data-open="${K(t)}">${esc(`${mdw(t)} ${desc(t)}`)}</button>`;
+  let h = `<div class="bf-top"><p class="eyebrow">오늘의 훈련</p><span>${mdw(TODAY)}</span></div>`;
+  if (TODAY < START) {
+    h += `<p class="bf-note">플랜은 ${mdw(START)}에 시작해요. 오늘은 훈련이 없어요.</p><p class="bf-lab">첫 훈련 · ${mdw(START)}</p>${block(START)}<dl class="bf-more">${row("첫 주", esc(wline(WEEKS[0])))}</dl>`;
+  } else if (TODAY > END) {
+    h += `<p class="bf-note">동아 Full까지 플랜이 끝났어요.</p>`;
+  } else {
+    const tm = add(TODAY, 1), w = weekAt(TODAY);
+    h += block(TODAY) + `<dl class="bf-more">${tm <= END ? row("내일", link(tm)) : ""}${w ? row("이번 주", esc(wline(w))) : ""}</dl>`;
+  }
+  $("brief").innerHTML = h;
+})();
+
+$("legend").innerHTML = ORDER.map(c => `<button class="chip" data-f="${CAT[c]}" aria-pressed="false">${sw(CAT[c])}${esc(c)}</button>`).join("");
+
+let cur = months[0];
+const cell = (t, inMonth) => {
+  if (!inMonth) return `<div class="day out" aria-hidden="true"></div>`;
+  const k = K(t), v = day(k);
+  if (!v) return `<div class="day off"><span class="r1"><span class="dn"><b>${t.getDate()}</b><i>${WD[t.getDay()]}</i></span></span></div>`;
+  const c = CAT[v.cat], isT = k === K(TODAY);
+  // 칸 줄: "거리 @페이스"는 왼쪽 거리 · 오른쪽 페이스 표로, 그 밖은 한 줄 전체
+  const lines = (v.cell || []).map(x => {
+    const i = x.indexOf("@");
+    if (i < 0) return `<span class="ln full">${esc(x)}</span>`;
+    const a = x.slice(0, i).trim(), b = x.slice(i + 1).trim();
+    return a ? `<span class="ln pr"><span class="dist">${esc(a)}</span><span class="pace">${esc(b)}</span></span>` : `<span class="ln full">${esc(b)}</span>`;
+  }).join("");
+  const km = v.km ? `<span class="km">${f1(v.km)}<small>km</small></span>` : "";
+  const label = `${mdw(t)} ${v.short}${v.km ? " " + f1(v.km) + "km" : ""} ${(v.cell || []).join(" ")}`;
+  return `<button class="day ${c}${isT ? " today" : ""}" data-open="${k}" aria-label="${esc(label)}"><span class="r1"><span class="dn"><b>${t.getDate()}</b><i>${WD[t.getDay()]}${isT ? " 오늘" : ""}</i></span>${km}</span><span class="t">${tt(v.short)}</span><span class="lns">${lines}</span></button>`;
+};
+const sum = s => {
+  const w = WEEKS.find(x => K(x.s) === K(s));
+  if (!w) return `<div class="sum"></div>`;
+  const tg = tagOf(w);
+  return `<div class="sum"><span class="wn">${w.n}주 · ${esc(w.phase)}</span><span class="sk">${f1(w.km)}<small>km</small></span>${ratio(w) ? `<span>${ratio(w)}</span>` : ""}${tg ? `<span class="badge">${esc(tg)}</span>` : ""}</div>`;
+};
+const render = () => {
+  const y = cur.getFullYear(), mo = cur.getMonth(), last = new Date(y, mo + 1, 0);
+  const st = mstat(cur);
+  const ph = D.phases.filter(p => P(p.from) <= last && P(p.to) >= cur).map(p => p.name).join(" → ");
+  const cnt = ["포인트", "AR", "장거리", "대회"].filter(c => st.c[c]).map(c => `${c} ${st.c[c]}`).join(" · ");
+  $("mh").innerHTML = `<h2>${y}년 ${mo + 1}월</h2><p>${esc(ph)} · 계획 ${f1(st.km)}km${cnt ? " · " + esc(cnt) : ""}</p>`;
+  let h = `<div class="wd">${[...WD].map(c => `<span>${c}</span>`).join("")}<span>주간</span></div>`;
+  for (let s = add(cur, -cur.getDay()); s <= last; s = add(s, 7)) {
+    const w = WEEKS.find(x => K(x.s) === K(s));
+    const pre = [0, 1, 2, 3, 4, 5, 6].every(i => { const t = add(s, i); return t.getMonth() !== mo || !day(K(t)); });
+    h += `<div class="wk${pre ? " pre" : ""}" data-w="${w ? w.n : ""}">${[0, 1, 2, 3, 4, 5, 6].map(i => { const t = add(s, i); return cell(t, t.getMonth() === mo); }).join("")}${sum(s)}</div>`;
+  }
+  $("cal").innerHTML = h;
+  $("tabs").innerHTML = months.map(m => `<button class="tab" role="tab" data-m="${mkey(m)}" aria-selected="${m === cur}">${m.getMonth() + 1}월<small>${f1(mstat(m).km)}km</small></button>`).join("");
+  applyFilter();
+};
+const show = (m, push = true) => { cur = m; render(); if (push) history.replaceState(null, "", "#" + mkey(m)); };
+
+let F = "";
+const applyFilter = () => {
+  if (F) document.body.dataset.f = F; else delete document.body.dataset.f;
+  document.querySelectorAll(".day").forEach(e => e.classList.toggle("sel", !!F && e.classList.contains(F)));
+  document.querySelectorAll(".chip").forEach(e => e.setAttribute("aria-pressed", String(e.dataset.f === F)));
+};
+const flashWeek = n => {
+  const row = document.querySelector(`.wk[data-w="${n}"]`); if (!row) return;
+  row.scrollIntoView({behavior: smooth(), block: "center"});
+  row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 1400);
+};
+
+// 주간 거리: 막대마다 km를 항상 표시, 훈련 단계는 아래(휴대폰은 왼쪽) 괄호로 묶음
+const curW = weekAt(TODAY);
+const bar = w => {
+  const lite = w.tag === "회복주" || w.tag === "테이퍼";
+  return `<button class="bc${lite ? " lite" : ""}${curW === w ? " cur" : ""}" data-w="${w.n}" style="--h:${(w.km / PEAK).toFixed(3)}" aria-label="${esc(wline(w))}"><span class="bv">${f1(w.km)}</span><span class="b"></span><span class="bn"><b>${w.n}</b><i>주 · ${md(w.s)}</i></span></button>`;
+};
+const groups = [];
+WEEKS.forEach(w => { const g = groups[groups.length - 1]; if (g && g.p === w.phase) g.ws.push(w); else groups.push({p: w.phase, ws: [w]}); });
+$("chart").innerHTML = groups.map(g => `<div class="pg" style="--k:${g.ws.length}"><div class="pcols">${g.ws.map(bar).join("")}</div><div class="br"><span>${esc(g.p)}기</span></div></div>`).join("");
+const pw = WEEKS.find(w => w.km === PEAK);
+const vdef = `막대 위 숫자는 그 주 계획 거리(km)예요. 최고 주간은 ${pw.n}주 ${f1(PEAK)}km (${md(pw.s)}-${md(pw.e)})예요. 옅은 막대는 회복주·테이퍼예요. 막대를 누르면 그 주 달력으로 가요.`;
+$("vread").textContent = vdef;
+const hover = b => { document.querySelectorAll(".bc.on").forEach(x => x.classList.remove("on")); if (b) { b.classList.add("on"); $("vread").textContent = wline(WEEKS[b.dataset.w - 1]); } else $("vread").textContent = vdef; };
+$("chart").addEventListener("pointerover", e => hover(e.target.closest(".bc")));
+$("chart").addEventListener("focusin", e => hover(e.target.closest(".bc")));
+$("chart").addEventListener("pointerleave", () => hover(null));
+$("chart").addEventListener("click", e => {
+  const b = e.target.closest(".bc"); if (!b) return;
+  const w = WEEKS[b.dataset.w - 1];
+  show(monthOf(w.s) || months[0]); flashWeek(w.n);
+});
+
+$("paces").innerHTML = D.paces.map(([a, b]) => `<tr><td>${esc(a)}</td><td class="p">${esc(b)}</td></tr>`).join("");
+{
+  const vd = (d, t) => { const v = d / t; return (-4.6 + .182258 * v + .000104 * v * v) / (.8 + .1894393 * Math.exp(-.012778 * t) + .2989558 * Math.exp(-.1932605 * t)); };
+  const eq = (V, d) => { let lo = 1, hi = 600; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (vd(d, m) > V) lo = m; else hi = m; } return (lo + hi) / 2; };
+  const hms = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = n => String(n).padStart(2, "0"); return h ? `${h}:${p(m)}:${p(x)}` : `${m}:${p(x)}`; };
+  $("vdot").innerHTML = (D.vdot_fulls || []).map(f => {
+    const [h, m, s] = f.split(":").map(Number), V = vd(42195, h * 60 + m + s / 60);
+    return `<tr><td>${V.toFixed(1)}</td>${[5000, 10000, 21097.5, 42195].map(d => `<td>${hms(eq(V, d) * 60)}</td>`).join("")}</tr>`;
+  }).join("");
+
+  let mode = "pace";
+  const n = id => { const v = parseFloat($(id).value.replace(",", ".")); return isFinite(v) && v > 0 ? v : 0; };
+  const calc = () => {
+    ["dist", "time", "pace"].forEach(f => $("cf-" + f).hidden = f === mode);
+    let d = n("c-d"), t = n("c-h") * 3600 + n("c-m") * 60 + n("c-s"), p = n("c-pm") * 60 + n("c-ps");
+    if (mode === "pace") p = d ? t / d : 0;
+    if (mode === "dist") d = p ? t / p : 0;
+    if (mode === "time") t = d * p;
+    const ok = d > 0 && t > 0 && p > 0, v = x => ok ? x : "-";
+    const rows = [
+      mode === "pace" ? ["km 페이스", v(hms(p)), "/km"] : mode === "dist" ? ["거리", v(+d.toFixed(2)), "km"] : ["시간", v(hms(t)), ""]];
+    $("c-out").innerHTML = rows.map(([a, b, u]) => `<div><dt>${a}</dt><dd>${b}${u && ok ? `<small>${u}</small>` : ""}</dd></div>`).join("");
+  };
+  $("c-seg").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    mode = b.dataset.m;
+    $("c-seg").querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b));
+    calc();
+  });
+  $("c-ds").addEventListener("change", e => { if (e.target.value) $("c-d").value = e.target.value; calc(); });
+  $("c-d").addEventListener("input", () => { const o = [...$("c-ds").options].find(o => o.value && +o.value === n("c-d")); $("c-ds").value = o ? o.value : ""; });
+  document.querySelectorAll(".calc input").forEach(i => i.addEventListener("input", calc));
+  calc();
+}
+$("phases").innerHTML = D.phases.map(p => `<div class="ph"><b>${esc(p.name)}</b><span>${md(P(p.from))} - ${md(P(p.to))} · ${esc(p.note)}</span></div>`).join("");
+$("fbrand").textContent = D.brand;
+$("foot").textContent = `${D.title} · 매주 주간표에 맞춰 갱신해요 · 마지막 갱신 ${D.updated.replaceAll("-", ".")}`;
+
+let OPEN = null;
+const openDay = k => {
+  const v = day(k); if (!v) return;
+  OPEN = k; const t = P(k), w = weekAt(t), c = CAT[v.cat];
+  const lf = dd(t, RACE);
+  $("sh-date").textContent = `${t.getFullYear()}. ${mdw(t)}${lf > 0 ? ` · 동아 Full D-${lf}` : lf === 0 ? " · 동아 Full D-DAY" : ""}`;
+  $("sh-body").innerHTML = `<span class="sh-c">${sw(c)}${esc(v.cat)}</span>
+    <div class="bf-h"><h3 id="sh-t">${tt(v.short)}</h3>${v.km ? `<span class="bigkm">${f1(v.km)}<small>km</small></span>` : ""}</div>
+    <div class="rx">${rxHtml(v)}</div>${w ? `<p class="sh-w">${esc(w.phase)}기 · ${esc(wline(w))}</p>` : ""}`;
+  $("sh-prev").disabled = t <= START; $("sh-next").disabled = t >= END;
+  if ($("scrim").hidden) { $("scrim").hidden = false; $("sh-x").focus(); }
+};
+const closeDay = () => { $("scrim").hidden = true; const k = OPEN; OPEN = null; const b = document.querySelector(`.day[data-open="${k}"]`); if (b) b.focus(); };
+const step = d => { if (!OPEN) return; const t = add(P(OPEN), d); if (t < START || t > END) return; const m = monthOf(t); if (m && m !== cur) show(m); openDay(K(t)); };
+
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"); if (o) { openDay(o.dataset.open); return; }
+  const tb = e.target.closest(".tab"); if (tb) { show(months.find(m => mkey(m) === tb.dataset.m)); return; }
+  const ch = e.target.closest(".chip"); if (ch) { F = F === ch.dataset.f ? "" : ch.dataset.f; applyFilter(); return; }
+  if (e.target === $("scrim")) closeDay();
+});
+$("go-cal").addEventListener("click", () => { const m = monthOf(focusDay); if (m && m !== cur) show(m); $("calsec").scrollIntoView({behavior: smooth()}); });
+$("go-vol").addEventListener("click", () => $("volsec").scrollIntoView({behavior: smooth()}));
+$("sh-x").addEventListener("click", closeDay);
+$("sh-prev").addEventListener("click", () => step(-1));
+$("sh-next").addEventListener("click", () => step(1));
+document.addEventListener("keydown", e => {
+  if ($("scrim").hidden) return;
+  if (e.key === "Escape") closeDay(); else if (e.key === "ArrowLeft") step(-1); else if (e.key === "ArrowRight") step(1);
+});
+
+const fromHash = () => months.find(m => "#" + mkey(m) === location.hash);
+window.addEventListener("hashchange", () => { const m = fromHash(); if (m && m !== cur) show(m, false); });
+show(fromHash() || monthOf(focusDay) || months[0], false);
+}
+</script>
+</body>
+</html>

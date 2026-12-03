@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zef Run Coach</title>
+<style>
+:root{color-scheme:light;--parch:#f5f5f7;--ink:#1d1d1f;--ink48:#7a7a7a;--blue:#0066cc;--hair:#e0e0e0;
+--sans:system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.47 var(--sans);letter-spacing:-.374px;word-break:keep-all;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+.gnav{background:#000;color:#fff}
+.wrap{max-width:980px;margin:0 auto;padding-inline:max(16px,min(32px,4vw))}
+.gnav .wrap{height:44px;display:flex;align-items:center;font-size:12px;font-weight:600}
+header{padding-block:clamp(48px,8vw,80px) 32px}
+h1{margin:0;font-size:clamp(34px,5vw,48px);line-height:1.07;letter-spacing:-.02em;font-weight:600}
+header p{margin:10px 0 0;color:var(--ink48)}
+main{background:var(--parch);padding-block:40px 80px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{display:block;padding:24px;border-radius:18px;background:#fff;color:inherit;text-decoration:none;border:1px solid var(--hair)}
+.card:hover{border-color:var(--blue)}
+.card:focus-visible{outline:2px solid #0071e3;outline-offset:2px}
+.card h2{margin:0;font-size:21px;line-height:1.2;font-weight:600;letter-spacing:.2px}
+.card p{margin:8px 0 0;font-size:15px;color:#333}
+.card small{display:block;margin-top:16px;font-size:13px;color:var(--ink48)}
+.card span{color:var(--blue);font-size:15px;display:inline-block;margin-top:12px}
+</style>
+</head>
+<body>
+<nav class="gnav"><div class="wrap">Zef Run Coach</div></nav>
+<header class="wrap"><h1>Zef Run Coach</h1><p>훈련 계획 페이지 모음</p></header>
+<main><div class="wrap list">
+<a class="card" href="donga-2027/"><h2>동아마라톤 훈련 달력</h2><p>2027 서울(동아)마라톤 Full · 12/6-3/21 · 주간표에 맞춰 매주 갱신</p><small>마지막 갱신 2026.12.04</small><span>열기 →</span></a>
+</div></main>
+</body>
+</html>
