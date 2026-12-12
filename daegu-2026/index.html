@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 대구마라톤 100일 프로젝트</title>
+<!-- 원본: 대구마라톤_Full_project.docx (훈련 줄만, 달성 줄 제외 · 제목의 프로그램 제작자 이름 제외, 출처 링크 유지 — 러너 2026-12-13) -->
+<style>
+:root{--primary:#0066cc;--canvas:#fff;--parchment:#f5f5f7;--ink:#1d1d1f;--muted:#7a7a7a;--hairline:#e0e0e0;--radius-lg:18px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--parchment);color:var(--ink);font-family:"SF Pro Text",system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif;font-size:17px;line-height:1.47;word-break:keep-all}
+.global-nav{position:sticky;top:0;z-index:10;height:44px;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font-size:12px;line-height:1}
+.global-nav-inner{width:min(100%,1440px);padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{font-weight:600;white-space:nowrap}
+.brand a{color:inherit}
+.nav-links{display:flex;gap:20px;color:#ccc}
+.nav-links a{color:inherit;text-decoration:none}
+.hero{padding:80px 24px 64px;text-align:center;background:var(--canvas)}
+.hero h1{margin:0;font-family:"SF Pro Display",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:clamp(34px,5vw,56px);line-height:1.07;font-weight:600}
+.hero p{margin:16px 0 0;color:var(--muted);font-size:21px;line-height:1.19;font-weight:600}
+.section{padding:64px 24px 80px}
+.inner{width:min(100%,1440px);margin:0 auto}
+.section h2{margin:0 0 24px;font-family:"SF Pro Display",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:600}
+.calendar-shell{overflow-x:auto;border:1px solid var(--hairline);border-radius:var(--radius-lg);background:var(--canvas)}
+table{width:100%;min-width:1120px;border-collapse:separate;border-spacing:0}
+th,td{vertical-align:top;border-right:1px solid var(--hairline);border-bottom:1px solid var(--hairline)}
+th:last-child,td:last-child{border-right:0}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+thead th{height:44px;padding:12px 10px;background:var(--parchment);color:var(--muted);font-size:12px;line-height:1.2;font-weight:600;text-align:left}
+thead th.sun{color:#d70015}
+thead th.sat{color:var(--primary)}
+tbody th{width:76px;padding:12px 10px;background:var(--parchment);font-size:13px;font-weight:600;text-align:left;white-space:nowrap}
+td{width:12%;padding:12px;background:var(--canvas)}
+td.rest{color:var(--muted)}
+td.total{width:9%;background:#fafafc;font-size:14px;font-weight:600;white-space:nowrap}
+.date{margin-bottom:8px;color:var(--muted);font-size:13px;line-height:1.29;font-weight:600}
+.title{font-size:15px;line-height:1.35;font-weight:600}
+td.rest .title{font-weight:400}
+tr.dday td[colspan]{text-align:center;background:rgba(0,102,204,.08)}
+.course{background:var(--canvas)}
+.course img{display:block;width:100%;height:auto;border:1px solid var(--hairline);border-radius:var(--radius-lg)}
+.course a.full{display:inline-block;margin-top:12px;color:var(--primary);font-size:14px;text-decoration:none}
+footer{padding:24px;color:var(--muted);font-size:13px;text-align:center;overflow-wrap:anywhere}
+footer a{color:var(--primary)}
+@media (max-width:640px){.brand span{display:none}.section{padding:48px 16px 64px}.hero{padding:56px 16px 48px}.global-nav-inner{padding:0 16px}}
+</style>
+</head>
+<body>
+<nav class="global-nav" aria-label="페이지 이동">
+<div class="global-nav-inner">
+<div class="brand"><a href="../" style="font-weight:600;text-decoration:none">Zef Run Coach</a> · Daegu <span>Marathon</span></div>
+<div class="nav-links"><a href="#plan">훈련 달력</a><a href="#course">코스</a></div>
+</div>
+</nav>
+<header class="hero">
+<h1>Full Course Project</h1>
+<p>‘기적의 100일 프로젝트’ 훈련 달력표</p>
+</header>
+<section class="section" id="plan">
+<div class="inner">
+<div class="calendar-shell">
+<table>
+<thead><tr><th scope="col">Week</th><th scope="col" class=sun>일 (Sun)</th><th scope="col">월 (Mon)</th><th scope="col">화 (Tue)</th><th scope="col">수 (Wed)</th><th scope="col">목 (Thu)</th><th scope="col">금 (Fri)</th><th scope="col" class=sat>토 (Sat)</th><th scope="col">주간 합계 (km)</th></tr></thead>
+<tbody>
+<tr><th scope="row">1주차</th><td><div class="date">10/26 (D-119)</div><div class="title">회복조깅 5km</div></td><td class="rest"><div class="date">10/27 (D-118)</div><div class="title">휴식</div></td><td><div class="date">10/28 (D-117)</div><div class="title">조깅 10km + 드릴</div></td><td><div class="date">10/29 (D-116)</div><div class="title">언덕훈련 200m × 8 + 조깅 6km</div></td><td><div class="date">10/30 (D-115)</div><div class="title">회복조깅 8km</div></td><td><div class="date">10/31 (D-114)</div><div class="title">템포런 6km (4:55/km)</div></td><td><div class="date">11/01 (D-113)</div><div class="title">롱런 18~22km</div></td><td class="total">53~57 km</td></tr>
+<tr><th scope="row">2주차</th><td><div class="date">11/02 (D-112)</div><div class="title">회복조깅 5km</div></td><td class="rest"><div class="date">11/03 (D-111)</div><div class="title">휴식</div></td><td><div class="date">11/04 (D-110)</div><div class="title">조깅 7km + 질주</div></td><td><div class="date">11/05 (D-109)</div><div class="title">조깅 10km</div></td><td><div class="date">11/06 (D-108)</div><div class="title">회복조깅 5km + 코어(플랭크, 사이드플랭크, 버드독)</div></td><td><div class="date">11/07 (D-107)</div><div class="title">조깅 8km + 드릴</div></td><td><div class="date">11/08 (D-106)</div><div class="title">롱런 15km + 드릴</div></td><td class="total">50 km</td></tr>
+<tr><th scope="row">3주차</th><td><div class="date">11/09 (D-105)</div><div class="title">회복조깅 6km + 드릴</div></td><td class="rest"><div class="date">11/10 (D-104)</div><div class="title">휴식</div></td><td><div class="date">11/11 (D-103)</div><div class="title">조깅 8km + 러닝드릴  (MP+90)</div></td><td><div class="date">11/12 (D-102)</div><div class="title">조깅 10km (MP+90)</div></td><td><div class="date">11/13 (D-101)</div><div class="title">회복조깅 6km</div></td><td><div class="date">11/14 (D-100)</div><div class="title">템포런 5km (MP)</div></td><td><div class="date">11/15 (D-99)</div><div class="title">롱런 16~20km  (MP+45~60)</div></td><td class="total">51~55 km</td></tr>
+<tr><th scope="row">4주차</th><td><div class="date">11/16 (D-98)</div><div class="title">회복조깅 5km</div></td><td class="rest"><div class="date">11/17 (D-97)</div><div class="title">휴식</div></td><td><div class="date">11/18 (D-96)</div><div class="title">조깅 10km</div></td><td><div class="date">11/19 (D-95)</div><div class="title">언덕인터벌 200m × 8회</div></td><td><div class="date">11/20 (D-94)</div><div class="title">회복조깅 7km</div></td><td><div class="date">11/21 (D-93)</div><div class="title">템포런 6km</div></td><td><div class="date">11/22 (D-92)</div><div class="title">롱런 18~22km</div></td><td class="total">46~50 km</td></tr>
+<tr><th scope="row">5주차</th><td><div class="date">11/23 (D-91)</div><div class="title">회복조깅 6km</div></td><td class="rest"><div class="date">11/24 (D-90)</div><div class="title">휴식</div></td><td><div class="date">11/25 (D-89)</div><div class="title">조깅 10km + 러닝드릴</div></td><td><div class="date">11/26 (D-88)</div><div class="title">템포런 7~10km<br>(MP-15)</div></td><td><div class="date">11/27 (D-87)</div><div class="title">회복조깅 6km</div></td><td><div class="date">11/28 (D-86)</div><div class="title">조깅 8km + 스트랭스 20분</div></td><td><div class="date">11/29 (D-85)</div><div class="title">롱런 20~24km (MP+45~60)</div></td><td class="total">57~61 km</td></tr>
+<tr><th scope="row">6주차</th><td><div class="date">11/30 (D-84)</div><div class="title">회복조깅 5km</div></td><td class="rest"><div class="date">12/01 (D-83)</div><div class="title">휴식</div></td><td><div class="date">12/02 (D-82)</div><div class="title">조깅 8km (6:30~7:00)</div></td><td><div class="date">12/03 (D-81)</div><div class="title">지속주 10km (MP 혹은 MP+30)</div></td><td><div class="date">12/04 (D-80)</div><div class="title">회복조깅 6km</div></td><td><div class="date">12/05 (D-79)</div><div class="title">조깅 8~10km + 질주</div></td><td><div class="date">12/06 (D-78)</div><div class="title">롱런 24km</div></td><td class="total">61~63 km</td></tr>
+<tr><th scope="row">7주차</th><td><div class="date">12/07 (D-77)</div><div class="title">조깅 6~8km</div></td><td class="rest"><div class="date">12/08 (D-76)</div><div class="title">휴식</div></td><td><div class="date">12/09 (D-75)</div><div class="title">AR 15km (MP+30, 25, 20)</div></td><td><div class="date">12/10 (D-74)</div><div class="title">회복조깅 8~10km</div></td><td><div class="date">12/11 (D-73)</div><div class="title">AR 15km (MP+30, 25, 20)</div></td><td><div class="date">12/12 (D-72)</div><div class="title">회복조깅 7km</div></td><td><div class="date">12/13 (D-71)</div><div class="title">롱런 24~26km<br>(마지막 5km MP)</div></td><td class="total">75~81 km</td></tr>
+<tr><th scope="row">8주차</th><td><div class="date">12/14 (D-70)</div><div class="title">조깅 10km</div></td><td class="rest"><div class="date">12/15 (D-69)</div><div class="title">휴식</div></td><td><div class="date">12/16 (D-68)</div><div class="title">AR 15km (MP+25, 20, 15)</div></td><td><div class="date">12/17 (D-67)</div><div class="title">조깅 8km</div></td><td><div class="date">12/18 (D-66)</div><div class="title">AR 15km (MP+25, 20, 15)</div></td><td><div class="date">12/19 (D-65)</div><div class="title">회복조깅 7~8km</div></td><td><div class="date">12/20 (D-64)</div><div class="title">롱런 26~28km<br>(6~8km MP+20)</div></td><td class="total">81~84 km</td></tr>
+<tr><th scope="row">9주차</th><td><div class="date">12/21 (D-63)</div><div class="title">조깅 10km</div></td><td class="rest"><div class="date">12/22 (D-62)</div><div class="title">휴식</div></td><td><div class="date">12/23 (D-61)</div><div class="title">조깅 8km (MP+60~90)</div></td><td><div class="date">12/24 (D-60)</div><div class="title">1km × 8회 (MP, 휴식 60초)</div></td><td><div class="date">12/25 (D-59)</div><div class="title">조깅 7km (MP+60~90)</div></td><td><div class="date">12/26 (D-58)</div><div class="title">조깅 10km + 러닝드릴</div></td><td><div class="date">12/27 (D-57)</div><div class="title">30km (7.5*4, MP+45, 35, 25, 15)</div></td><td class="total">65 km</td></tr>
+<tr><th scope="row">10주차</th><td><div class="date">12/28 (D-56)</div><div class="title">회복조깅 5km</div></td><td class="rest"><div class="date">12/29 (D-55)</div><div class="title">휴식</div></td><td><div class="date">12/30 (D-54)</div><div class="title">AR 15km (MP+30)</div></td><td><div class="date">12/31 (D-53)</div><div class="title">400m × 10회 (4:25-4:30)</div></td><td><div class="date">01/01 (D-52)</div><div class="title">회복조깅 5km</div></td><td><div class="date">01/02 (D-51)</div><div class="title">조깅 8km + 러닝드릴</div></td><td><div class="date">01/03 (D-50)</div><div class="title">롱런 32km (22km 530~540 + 10km 455)</div></td><td class="total">65 km</td></tr>
+<tr><th scope="row">11주차</th><td><div class="date">01/04 (D-49)</div><div class="title">회복조깅 6km</div></td><td class="rest"><div class="date">01/05 (D-48)</div><div class="title">휴식</div></td><td><div class="date">01/06 (D-47)</div><div class="title">AR 12km (MP+30)</div></td><td><div class="date">01/07 (D-46)</div><div class="title">야소 800m × 8회 (345 / 630)</div></td><td><div class="date">01/08 (D-45)</div><div class="title">회복조깅 8~10km</div></td><td><div class="date">01/09 (D-44)</div><div class="title">AR 12km (MP+30~20)</div></td><td><div class="date">01/10 (D-43)</div><div class="title">조깅 10km + 질주 6회</div></td><td class="total">58~60 km</td></tr>
+<tr><th scope="row">12주차</th><td><div class="date">01/11 (D-42)</div><div class="title">LSD 28km (MP+60)</div></td><td class="rest"><div class="date">01/12 (D-41)</div><div class="title">휴식</div></td><td><div class="date">01/13 (D-40)</div><div class="title">AR 12~15km (MP+30)</div></td><td><div class="date">01/14 (D-39)</div><div class="title">지속주 10km (MP)</div></td><td><div class="date">01/15 (D-38)</div><div class="title">AR 12~15km (MP+15, 10, 5)</div></td><td class="rest"><div class="date">01/16 (D-37)</div><div class="title">휴식</div></td><td><div class="date">01/17 (D-36)</div><div class="title">하프코스 or 25km 빌드업</div></td><td class="total">87~93 km</td></tr>
+<tr><th scope="row">13주차</th><td><div class="date">01/18 (D-35)</div><div class="title">조깅 60분 (약 8~10km)</div></td><td class="rest"><div class="date">01/19 (D-34)</div><div class="title">휴식</div></td><td><div class="date">01/20 (D-33)</div><div class="title">조깅 10~12km</div></td><td><div class="date">01/21 (D-32)</div><div class="title">지속주 12~14km (MP)</div></td><td><div class="date">01/22 (D-31)</div><div class="title">조깅 10km (회복조깅)</div></td><td class="rest"><div class="date">01/23 (D-30)</div><div class="title">휴식</div></td><td><div class="date">01/24 (D-29)</div><div class="title">지속주 30km (MP ± 10초)</div></td><td class="total">70~76 km</td></tr>
+<tr><th scope="row">14주차</th><td><div class="date">01/25 (D-28)</div><div class="title">조깅 8~10km</div></td><td class="rest"><div class="date">01/26 (D-27)</div><div class="title">휴식</div></td><td><div class="date">01/27 (D-26)</div><div class="title">조깅 8km + 1000m × 8 (MP-15)</div></td><td><div class="date">01/28 (D-25)</div><div class="title">AR 14km (MP+30~35)</div></td><td><div class="date">01/29 (D-24)</div><div class="title">템포런 14km (MP+10)</div></td><td><div class="date">01/30 (D-23)</div><div class="title">조깅 10km</div></td><td><div class="date">01/31 (D-22)</div><div class="title">롱런 30~32km<br>(0~ 15 MP+40, 16~25 MP+20, 26~32 MP)</div></td><td class="total">84~88 km</td></tr>
+<tr><th scope="row">15주차</th><td><div class="date">02/01 (D-21)</div><div class="title">조깅 12km + 스트라이드</div></td><td class="rest"><div class="date">02/02 (D-20)</div><div class="title">휴식</div></td><td><div class="date">02/03 (D-19)</div><div class="title">조깅 8km + 1000m × 5 (MP-10)</div></td><td><div class="date">02/04 (D-18)</div><div class="title">AR 12km (MP+30)</div></td><td><div class="date">02/05 (D-17)</div><div class="title">템포런 10km (MP+10)</div></td><td class="rest"><div class="date">02/06 (D-16)</div><div class="title">휴식</div></td><td><div class="date">02/07 (D-15)</div><div class="title">롱런 24~26km (MP+30~MP)</div></td><td class="total">66~68 km</td></tr>
+<tr><th scope="row">16주차</th><td><div class="date">02/08 (D-14)</div><div class="title">조깅 10km + 스트라이드 4회</div></td><td class="rest"><div class="date">02/09 (D-13)</div><div class="title">휴식</div></td><td><div class="date">02/10 (D-12)</div><div class="title">1000m × 4회 (MP-5)</div></td><td><div class="date">02/11 (D-11)</div><div class="title">AR 10km (MP+35)</div></td><td><div class="date">02/12 (D-10)</div><div class="title">템포런 8km (MP+10)</div></td><td class="rest"><div class="date">02/13 (D-9)</div><div class="title">휴식</div></td><td><div class="date">02/14 (D-8)</div><div class="title">롱런 18~20km (MP+30~20)</div></td><td class="total">46~48 km</td></tr>
+<tr><th scope="row">17주차</th><td><div class="date">02/15 (D-7)</div><div class="title">조깅 6~8km</div></td><td><div class="date">02/16 (D-6)</div><div class="title">조깅 6~8km</div></td><td><div class="date">02/17 (D-5)</div><div class="title">조깅 6~8km</div></td><td><div class="date">02/18 (D-4)</div><div class="title">조깅 6~8km</div></td><td><div class="date">02/19 (D-3)</div><div class="title">템포런 5km (MP)</div></td><td class="rest"><div class="date">02/20 (D-2)</div><div class="title">휴식</div></td><td><div class="date">02/21 (D-1)</div><div class="title">조깅 3km + 스트라이드 4회</div></td><td class="total">34~40 km</td></tr>
+<tr class="dday"><th scope="row">D-Day</th><td colspan="7"><div class="date">02/22 (D-Day)</div><div class="title">대구마라톤 (42.195km)</div></td><td class="total">42.195 km</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="section course" id="course">
+<div class="inner">
+<h2>코스</h2>
+<img src="course.jpg" alt="2026 대구마라톤 풀코스 코스 지도와 고저도" loading="lazy" width="2000" height="1754">
+<a class="full" href="course.jpg">크게 보기 →</a>
+</div>
+</section>
+<footer>Reference: <a href="https://www.youtube.com/watch?v=YvxaH_phiQA&amp;list=PLrllqjccN9YvFCngE7g8-s7VdplF3xFC8&amp;index=15">https://www.youtube.com/watch?v=YvxaH_phiQA&amp;list=PLrllqjccN9YvFCngE7g8-s7VdplF3xFC8&amp;index=15</a></footer>
+</body>
+</html>

@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026 경주 마라톤 훈련 캘린더</title>
+  <style>
+    :root {
+      --primary: #0066cc;
+      --primary-on-dark: #2997ff;
+      --canvas: #ffffff;
+      --parchment: #f5f5f7;
+      --ink: #1d1d1f;
+      --muted: #7a7a7a;
+      --hairline: #e0e0e0;
+      --tile-dark: #272729;
+      --tile-dark-2: #2a2a2c;
+      --tile-dark-3: #252527;
+      --cell-dark: #303032;
+      --radius-lg: 18px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--parchment);
+      color: var(--ink);
+      font-family: "SF Pro Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 17px;
+      line-height: 1.47;
+      letter-spacing: 0;
+    }
+
+    .global-nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+      color: #ffffff;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .global-nav-inner {
+      width: min(100%, 1440px);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .month-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      color: #cccccc;
+    }
+
+    .month-links a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .month-links a:focus-visible {
+      outline: 2px solid #0071e3;
+      outline-offset: 4px;
+      border-radius: 9999px;
+    }
+
+    .hero {
+      min-height: 360px;
+      padding: 80px 24px 64px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: var(--canvas);
+    }
+
+    .hero h1 {
+      margin: 0;
+      max-width: 980px;
+      font-family: "SF Pro Display", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.07;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 21px;
+      line-height: 1.19;
+      font-weight: 600;
+    }
+
+    .legend {
+      margin-top: 24px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .legend span,
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .legend .point,
+    .badge.point {
+      background: rgba(0, 102, 204, 0.1);
+      color: var(--primary);
+      border: 1px solid rgba(0, 102, 204, 0.28);
+    }
+
+    .legend .long,
+    .badge.long {
+      background: var(--ink);
+      color: #ffffff;
+      border: 1px solid var(--ink);
+    }
+
+    .legend .race,
+    .badge.race {
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--primary);
+    }
+
+    .month-section {
+      padding: 80px 24px;
+    }
+
+    .month-section.light {
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .month-section.parchment {
+      background: var(--parchment);
+      color: var(--ink);
+    }
+
+    .month-section.dark {
+      background: var(--tile-dark);
+      color: #ffffff;
+    }
+
+    .month-section.dark.alt {
+      background: var(--tile-dark-2);
+    }
+
+    .month-inner {
+      width: min(100%, 1440px);
+      margin: 0 auto;
+    }
+
+    .month-header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .month-header h2 {
+      margin: 0;
+      font-family: "SF Pro Display", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(34px, 4vw, 48px);
+      line-height: 1.1;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .month-header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.47;
+    }
+
+    .dark .month-header p {
+      color: #cccccc;
+    }
+
+    .volume-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 1.29;
+      white-space: nowrap;
+    }
+
+    .calendar-shell {
+      overflow-x: auto;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      background: var(--canvas);
+    }
+
+    .dark .calendar-shell {
+      border-color: rgba(255, 255, 255, 0.16);
+      background: var(--cell-dark);
+    }
+
+    table {
+      width: 100%;
+      min-width: 1120px;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    th,
+    td {
+      width: 12.5%;
+      min-width: 134px;
+      vertical-align: top;
+      border-right: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: 0;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    th {
+      height: 44px;
+      padding: 12px 10px;
+      background: var(--parchment);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .dark th {
+      background: var(--tile-dark-3);
+      color: #cccccc;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    td {
+      height: 132px;
+      padding: 12px;
+      background: var(--canvas);
+    }
+
+    .parchment td {
+      background: #fafafc;
+    }
+
+    .dark td {
+      background: var(--cell-dark);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    td.empty {
+      background: var(--parchment);
+    }
+
+    .dark td.empty {
+      background: var(--tile-dark-3);
+    }
+
+    td.rest {
+      color: var(--muted);
+    }
+
+    .dark td.rest {
+      color: #cccccc;
+    }
+
+    td.point {
+      background: rgba(0, 102, 204, 0.08);
+      box-shadow: inset 4px 0 0 var(--primary);
+    }
+
+    .dark td.point {
+      background: rgba(41, 151, 255, 0.16);
+      box-shadow: inset 4px 0 0 var(--primary-on-dark);
+    }
+
+    td.long {
+      background: var(--ink);
+      color: #ffffff;
+      box-shadow: inset 4px 0 0 #ffffff;
+    }
+
+    .dark td.long {
+      background: #000000;
+    }
+
+    td.race {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: inset 4px 0 0 rgba(255, 255, 255, 0.86);
+    }
+
+    .date {
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.29;
+      font-weight: 600;
+    }
+
+    .title {
+      font-size: 15px;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+
+    .meta {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .dark .meta,
+    td.long .meta,
+    td.race .meta {
+      color: rgba(255, 255, 255, 0.76);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    td.long .badge.long {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: #ffffff;
+    }
+
+    td.race .badge.race {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: #ffffff;
+    }
+
+    .sum {
+      background: var(--parchment);
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .dark .sum {
+      background: var(--tile-dark-3);
+      color: #ffffff;
+    }
+
+    .sum .title {
+      font-size: 17px;
+    }
+
+    .sum .meta {
+      color: var(--muted);
+    }
+
+    .dark .sum .meta {
+      color: #cccccc;
+    }
+
+    @media (max-width: 833px) {
+      .global-nav-inner {
+        padding: 0 16px;
+      }
+
+      .month-links {
+        gap: 12px;
+      }
+
+      .hero {
+        min-height: 300px;
+        padding: 64px 20px 48px;
+      }
+
+      .month-section {
+        padding: 56px 16px;
+      }
+
+      .month-header {
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .brand span {
+        display: none;
+      }
+
+      .month-links {
+        font-size: 11px;
+      }
+
+      .hero p {
+        font-size: 17px;
+      }
+
+      .calendar-shell {
+        border-radius: var(--radius-sm);
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="global-nav" aria-label="월별 이동">
+    <div class="global-nav-inner">
+      <div class="brand"><a href="../" style="color:inherit;font-weight:600;text-decoration:none">Zef Run Coach</a> · Gyeongju <span>Marathon</span></div>
+      <div class="month-links">
+        <a href="#july">7월</a>
+        <a href="#august">8월</a>
+        <a href="#september">9월</a>
+        <a href="#october">10월</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>2026 경주 마라톤 훈련 캘린더</h1>
+      <p>Sub-2:49 · 월별 캘린더 훈련표</p>
+      <div class="legend" aria-label="훈련 유형 색상 범례">
+        <span class="point">포인트 · AR</span>
+        <span class="long">장거리</span>
+        <span class="race">대회</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="july" class="month-section light">
+      <div class="month-inner">
+        <header class="month-header">
+          <div>
+            <h2>7월</h2>
+            <p>베이스 빌드업 + 폭염적응</p>
+          </div>
+          <span class="volume-pill">월간 약 291km</span>
+        </header>
+        <div class="calendar-shell">
+          <table aria-label="7월 훈련 캘린더">
+            <thead>
+              <tr>
+                <th>월</th>
+                <th>화</th>
+                <th>수</th>
+                <th>목</th>
+                <th>금</th>
+                <th>토</th>
+                <th>일</th>
+                <th>주간계</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td><div class="date">7/1</div><div class="title">러닝 10.18km</div></td>
+                <td class="rest"><div class="date">7/2</div><div class="title">휴식</div></td>
+                <td class="rest"><div class="date">7/3</div><div class="title">휴식</div></td>
+                <td class="point"><div class="badges"><span class="badge point">포인트</span></div><div class="date">7/4</div><div class="title">인터벌 2000×7</div><div class="meta">3:45 · 총 17.65km</div></td>
+                <td class="long"><div class="badges"><span class="badge long">장거리</span></div><div class="date">7/5</div><div class="title">롱런 25.33km</div><div class="meta">5:32/km</div></td>
+                <td class="sum"><div class="title">53.2km</div></td>
+              </tr>
+              <tr>
+                <td><div class="date">7/6</div><div class="title">회복조깅 4.63km</div></td>
+                <td><div class="date">7/7</div><div class="title">조깅 8km+보강</div></td>
+                <td class="point"><div class="badges"><span class="badge point">AR</span></div><div class="date">7/8</div><div class="title">AR지속주 10km</div><div class="meta">4:25/km</div></td>
+                <td><div class="date">7/9</div><div class="title">회복조깅 8km</div></td>
+                <td class="point"><div class="badges"><span class="badge point">포인트</span></div><div class="date">7/10</div><div class="title">템포런 8km</div><div class="meta">3:55/km</div></td>
+                <td><div class="date">7/11</div><div class="title">조깅 8km+스트라이드4</div></td>
+                <td class="long"><div class="badges"><span class="badge long">장거리</span></div><div class="date">7/12</div><div class="title">롱런 24km</div><div class="meta">5:00/km</div></td>
+                <td class="sum"><div class="title">70.6km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="title">휴식</div></td>
+                <td><div class="date">7/14</div><div class="title">조깅 10km</div></td>
+                <td class="point"><div class="badges"><span class="badge point">포인트</span></div><div class="date">7/15</div><div class="title">언덕훈련 200m×6</div><div class="meta">조깅 포함 8km</div></td>
+                <td><div class="date">7/16</div><div class="title">회복조깅 8km+보강</div></td>
+                <td><div class="date">7/17</div><div class="title">조깅 6km</div></td>
+                <td><div class="date">7/18</div><div class="title">조깅 5km+스트라이드4</div><div class="meta">대회 전날</div></td>
+                <td class="race"><div class="badges"><span class="badge race">대회</span></div><div class="date">7/19</div><div class="title">태종대혹서기 14km</div><div class="meta">상승900m · 총 16km</div></td>
+                <td class="sum"><div class="title">53km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="title">휴식</div></td>
+                <td><div class="date">7/21</div><div class="title">조깅 10km</div></td>
+                <td class="point"><div class="badges"><span class="badge point">AR</span></div><div class="date">7/22</div><div class="title">AR지속주 10km</div><div class="meta">4:25/km · 대회회복</div></td>
+                <td><div class="date">7/23</div><div class="title">회복조깅 8km+보강</div></td>
+                <td class="point"><div class="badges"><span class="badge point">포인트</span></div><div class="date">7/24</div><div class="title">크루즈인터벌 2000×4</div><div class="meta">3:45/km · 총 12km</div></td>
+                <td class="long"><div class="badges"><span class="badge long">장거리</span></div><div class="date">7/25</div><div class="title">롱런 26km</div><div class="meta">5:00/km</div></td>
+                <td><div class="date">7/26</div><div class="title">회복조깅 8km</div></td>
+                <td class="sum"><div class="title">74km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="title">휴식</div></td>
+                <td><div class="date">7/28</div><div class="title">조깅 10km</div></td>
+                <td class="point"><div class="badges"><span class="badge point">AR</span></div><div class="date">7/29</div><div class="title">AR지속주 12km</div><div class="meta">4:20/km</div></td>
+                <td><div class="date">7/30</div><div class="title">회복조깅 8km+보강</div></td>
+                <td class="point"><div class="badges"><span class="badge point">포인트</span></div><div class="date">7/31</div><div class="title">템포런 10km</div><div class="meta">3:55/km</div></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="sum"><div class="title">8/1~</div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="august" class="month-section parchment">
+      <div class="month-inner">
+        <header class="month-header">
+          <div>
+            <h2>8월</h2>
+            <p>볼륨 피크</p>
+          </div>
+          <span class="volume-pill">월간 약 356km</span>
+        </header>
+        <div class="calendar-shell">
+          <table aria-label="8월 훈련 캘린더">
+            <thead>
+              <tr>
+                <th>월</th>
+                <th>화</th>
+                <th>수</th>
+                <th>목</th>
+                <th>금</th>
+                <th>토</th>
+                <th>일</th>
+                <th>주간계</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="long"><div class="badges"><span class="badge long">장거리</span></div><div class="date">8/1</div><div class="title">롱런 30km</div><div class="meta">5:00~5:10/km</div></td>
+                <td><div class="date">8/2</div><div class="title">회복조깅 8km</div></td>
+                <td class="sum"><div class="title">78km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="title">휴식</div></td>
+                <td class="point"><div class="badges"><span class="badge point">AR</span></div><div class="date">8/4</div><div class="title">AR지속주 12km</div><div class="meta">4:20/km</div></td>
+                <td><div class="date">8/5</div><div class="title">조깅 10km</div></td>
+                <td class="point"><div class="badges"><span class="badge point">포인트</span></div><div class="date">8/6</div><div class="title">변속주 10km</div><div class="meta">MP-30 1km / 조깅 1km ×5</div></td>
+                <td><div class="date">8/7</div><div class="title">회복조깅 8km+보강</div></td>
+                <td class="long"><div class="badges"><span class="badge long">장거리</span></div><div class="date">8/8</div><div class="title">롱런 26km</div><div class="meta">5:00/km · 회복목적</div></td>
+                <td><div class="date">8/9</div><div class="title">회복조깅 8km</div></td>
+                <td class="sum"><div class="title">74km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="title">휴식</div></td>
+                <td class="point"><div class="badges"><span class="badge point">AR</span></div><div class="date">8/11</div><div class="title">AR지속주 15km</div><div class="meta">4:20→4:15→4:10</div></td>
+                <td><div class="date">8/12</div><div class="title">조깅 10km</div></td>
+                <td class="point"><div class="badges"><span class="badge point">포인트</span></div><div class="date">8/13</div><div class="title">피라미드인터벌 18km</div><div class="meta">3000m 3:45 / 2000m×2 3:40 / 1000m×3 3:32</div></td>
+                <td><div class="date">8/14</div><div class="title">회복조깅 8km+보강</div></td>
+                <td class="long"><div class="badges"><span class="badge long">장거리</span></div><div class="date">8/15</div><div class="title">롱런 32km</div><div class="meta">마지막 12km 4:20~4:30</div></td>
+                <td><div class="date">8/16</div><div class="title">회복조깅 8km</div></td>
+                <td class="sum"><div class="title">91km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="title">휴식</div></td>
+                <td><div class="date">8/18</div><div class="title">조깅 10km</div><div class="meta">다운주</div></td>
+                <td><div class="date">8/19</div><div class="title">조깅 10km</div></td>
+                <td class="point"><div class="badges"><span class="badge point">포인트</span></div><div class="date">8/20</div><div class="title">템포런 8km</div><div class="meta">3:50/km · 완화</div></td>
+                <td><div class="date">8/21</div><div class="title">회복조깅 7km+보강</div></td>
+                <td class="long"><div class="badges"><span class="badge long">장거리</span></div><div class="date">8/22</div><div class="title">롱런 22km</div><div class="meta">다운주 · 편한페이스</div></td>
+                <td><div class="date">8/23</div><div class="title">회복조깅 6km</div></td>
+                <td class="sum"><div class="title">63km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="date">8/24</div><div class="title">휴식</div></td>
+                <td class="point"><div class="badges"><span class="badge point">AR</span></div><div class="date">8/25</div><div class="title">AR지속주 14km</div><div class="meta">4:20→4:10</div></td>
+                <td><div class="date">8/26</div><div class="title">조깅 12km</div></td>
+                <td class="point"><div class="badges"><span class="badge point">포인트</span></div><div class="date">8/27</div><div class="title">크루즈인터벌 2000×5</div><div class="meta">3:40/km · 총 14km</div></td>
+                <td><div class="date">8/28</div><div class="title">회복조깅 8km+보강</div></td>
+                <td class="long"><div class="badges"><span class="badge long">장거리</span></div><div class="date">8/29</div><div class="title">롱런 34km</div><div class="meta">마지막 10km 4:15~4:20</div></td>
+                <td><div class="date">8/30</div><div class="title">회복조깅 8km</div></td>
+                <td class="sum"><div class="title">90km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="date">8/31</div><div class="title">휴식</div></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="sum"><div class="title">9/1~</div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="september" class="month-section light">
+      <div class="month-inner">
+        <header class="month-header">
+          <div>
+            <h2>9월</h2>
+            <p>마라톤 특이지구력</p>
+          </div>
+          <span class="volume-pill">월간 약 303km</span>
+        </header>
+        <div class="calendar-shell">
+          <table aria-label="9월 훈련 캘린더">
+            <thead>
+              <tr>
+                <th>월</th>
+                <th>화</th>
+                <th>수</th>
+                <th>목</th>
+                <th>금</th>
+                <th>토</th>
+                <th>일</th>
+                <th>주간계</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="empty"></td>
+                <td class="point"><div class="badges"><span class="badge point">AR</span></div><div class="date">9/1</div><div class="title">AR지속주 10km</div><div class="meta">4:20/km</div></td>
+                <td><div class="date">9/2</div><div class="title">조깅 10km</div></td>
+                <td><div class="date">9/3</div><div class="title">회복조깅 8km+보강</div></td>
+                <td><div class="date">9/4</div><div class="title">조깅 8km+스트라이드4</div></td>
+                <td><div class="date">9/5</div><div class="title">조깅 6km+스트라이드2</div><div class="meta">대회 전날</div></td>
+                <td class="race"><div class="badges"><span class="badge race">대회</span></div><div class="date">9/6</div><div class="title">YTN서울투어 하프 21.1km</div><div class="meta">목표 1:19~1:21 · 총 23km</div></td>
+                <td class="sum"><div class="title">65km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="date">9/7</div><div class="title">휴식</div><div class="meta">하프회복</div></td>
+                <td><div class="date">9/8</div><div class="title">회복조깅 8km+보강</div></td>
+                <td><div class="date">9/9</div><div class="title">조깅 10km</div></td>
+                <td><div class="date">9/10</div><div class="title">회복조깅 8km</div></td>
+                <td class="point"><div class="badges"><span class="badge point">AR</span></div><div class="date">9/11</div><div class="title">AR지속주 12km</div><div class="meta">4:15/km · 완화</div></td>
+                <td class="long"><div class="badges"><span class="badge long">장거리</span></div><div class="date">9/12</div><div class="title">롱런 26km</div><div class="meta">5:00~5:10/km</div></td>
+                <td><div class="date">9/13</div><div class="title">회복조깅 8km</div></td>
+                <td class="sum"><div class="title">72km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="title">휴식</div></td>
+                <td><div class="date">9/15</div><div class="title">조깅 10km</div></td>
+                <td class="point"><div class="badges"><span class="badge point">AR</span></div><div class="date">9/16</div><div class="title">AR지속주 10km</div><div class="meta">4:25/km · 가볍게</div></td>
+                <td><div class="date">9/17</div><div class="title">회복조깅 8km+보강</div><div class="meta">발목/코어</div></td>
+                <td><div class="date">9/18</div><div class="title">조깅 6km</div><div class="meta">트레일 전날</div></td>
+                <td class="race"><div class="badges"><span class="badge race">대회</span></div><div class="date">9/19</div><div class="title">장수트레일JTR 20km</div><div class="meta">상승884 / 하강1365</div></td>
+                <td><div class="date">9/20</div><div class="title">회복조깅 6km</div><div class="meta">다운힐회복</div></td>
+                <td class="sum"><div class="title">60km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="title">휴식</div></td>
+                <td class="point"><div class="badges"><span class="badge point">AR</span></div><div class="date">9/22</div><div class="title">AR지속주 12km</div><div class="meta">4:15/km</div></td>
+                <td><div class="date">9/23</div><div class="title">조깅 12km</div></td>
+                <td class="point"><div class="badges"><span class="badge point">포인트</span></div><div class="date">9/24</div><div class="title">MP지속주 10km</div><div class="meta">4:00/km</div></td>
+                <td><div class="date">9/25</div><div class="title">회복조깅 10km+보강</div></td>
+                <td class="long"><div class="badges"><span class="badge long">장거리</span></div><div class="date">9/26</div><div class="title">롱런 34km</div><div class="meta">0~15 4:30 / 15~26 4:15 / 26~34 MP4:00</div></td>
+                <td><div class="date">9/27</div><div class="title">회복조깅 8km</div></td>
+                <td class="sum"><div class="title">86km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="date">9/28</div><div class="title">휴식</div></td>
+                <td class="point"><div class="badges"><span class="badge point">AR</span></div><div class="date">9/29</div><div class="title">AR지속주 10km</div><div class="meta">4:15/km</div></td>
+                <td><div class="date">9/30</div><div class="title">조깅 10km</div></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="sum"><div class="title">10/1~</div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="october" class="month-section parchment">
+      <div class="month-inner">
+        <header class="month-header">
+          <div>
+            <h2>10월</h2>
+            <p>테이퍼 & 레이스</p>
+          </div>
+          <span class="volume-pill">~10/18 약 154km</span>
+        </header>
+        <div class="calendar-shell">
+          <table aria-label="10월 훈련 캘린더">
+            <thead>
+              <tr>
+                <th>월</th>
+                <th>화</th>
+                <th>수</th>
+                <th>목</th>
+                <th>금</th>
+                <th>토</th>
+                <th>일</th>
+                <th>주간계</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td class="empty"></td>
+                <td><div class="date">10/1</div><div class="title">회복조깅 8km</div></td>
+                <td class="point"><div class="badges"><span class="badge point">포인트</span></div><div class="date">10/2</div><div class="title">크루즈인터벌 1000×5</div><div class="meta">3:36/km · 총 9km</div></td>
+                <td><div class="date">10/3</div><div class="title">조깅 8km+스트라이드4</div></td>
+                <td class="long"><div class="badges"><span class="badge long">장거리</span></div><div class="date">10/4</div><div class="title">롱런 21km</div><div class="meta">하프거리 전체 MP+10 · 4:10/km</div></td>
+                <td class="sum"><div class="title">66km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="date">10/5</div><div class="title">휴식</div></td>
+                <td><div class="date">10/6</div><div class="title">조깅 8km+스트라이드4</div></td>
+                <td class="point"><div class="badges"><span class="badge point">포인트</span></div><div class="date">10/7</div><div class="title">MP지속주 6km</div><div class="meta">4:00/km</div></td>
+                <td><div class="date">10/8</div><div class="title">회복조깅 6km</div></td>
+                <td><div class="date">10/9</div><div class="title">조깅 5km</div><div class="meta">대회 전날</div></td>
+                <td class="race"><div class="badges"><span class="badge race">대회</span></div><div class="date">10/10</div><div class="title">무등산권 지오마라톤 10km</div></td>
+                <td class="race"><div class="badges"><span class="badge race">대회</span></div><div class="date">10/11</div><div class="title">MBN나주마라톤 5km</div></td>
+                <td class="sum"><div class="title">48km</div></td>
+              </tr>
+              <tr>
+                <td class="rest"><div class="date">10/12</div><div class="title">휴식</div></td>
+                <td><div class="date">10/13</div><div class="title">조깅 6km+스트라이드4</div></td>
+                <td class="point"><div class="badges"><span class="badge point">MP</span></div><div class="date">10/14</div><div class="title">조깅3km+MP1km×2</div><div class="meta">4:00/km</div></td>
+                <td><div class="date">10/15</div><div class="title">회복조깅 4km</div></td>
+                <td><div class="date">10/16</div><div class="title">조깅 3km+스트라이드4</div><div class="meta">이브</div></td>
+                <td class="race"><div class="badges"><span class="badge race">대회</span></div><div class="date">10/17</div><div class="title">경주마라톤 풀코스</div><div class="meta">D-DAY · 목표 2:49:00</div></td>
+                <td class="rest"><div class="date">10/18</div><div class="title">완전휴식</div></td>
+                <td class="sum"><div class="title">60.2km</div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
